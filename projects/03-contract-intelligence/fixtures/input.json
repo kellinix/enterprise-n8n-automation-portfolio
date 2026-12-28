@@ -1,0 +1,215 @@
+{
+  "now": "2026-12-28T10:00:00Z",
+  "documents": [
+    {
+      "id": "C001",
+      "revision": "v1",
+      "source": "mock-drive/C001.pdf",
+      "received_at": "2026-12-27T12:00:00Z",
+      "pages": [
+        {
+          "number": 1,
+          "text": "SYNTHETIC SUPPLIER AGREEMENT\nSupplier: Northbridge Hosting\nEnd date: 2027-02-01\nNotice days: 30\nAnnual fee pence: 240000\nCurrency: GBP"
+        },
+        {
+          "number": 2,
+          "text": "SYNTHETIC SERVICE SCHEDULE\nObligation: Send monthly uptime report"
+        }
+      ]
+    },
+    {
+      "id": "C002",
+      "revision": "v1",
+      "source": "mock-drive/C002.pdf",
+      "received_at": "2026-12-27T12:00:00Z",
+      "pages": [
+        {
+          "number": 1,
+          "text": "SYNTHETIC SUPPLIER AGREEMENT\nSupplier: Oakfield Facilities\nEnd date: 2027-06-30\nNotice days: 60\nAnnual fee pence: 1080000\nCurrency: GBP"
+        },
+        {
+          "number": 2,
+          "text": "SYNTHETIC SERVICE SCHEDULE\nObligation: Complete quarterly safety review\nNotice days: 90"
+        }
+      ]
+    },
+    {
+      "id": "C003",
+      "revision": "v1",
+      "source": "mock-drive/C003.pdf",
+      "received_at": "2026-12-27T12:00:00Z",
+      "pages": [
+        {
+          "number": 1,
+          "text": "SYNTHETIC SUPPLIER AGREEMENT\nSupplier: Cedar Logistics\nEnd date: 2027-03-01\nNotice days: 30\nAnnual fee pence: 1800000\nCurrency: GBP"
+        },
+        {
+          "number": 2,
+          "text": "SYNTHETIC SERVICE SCHEDULE\nObligation: Provide monthly delivery summary"
+        }
+      ]
+    },
+    {
+      "id": "C004",
+      "revision": "v1",
+      "source": "mock-drive/C004.pdf",
+      "received_at": "2026-12-27T12:00:00Z",
+      "pages": [
+        {
+          "number": 1,
+          "text": "SYNTHETIC SUPPLIER AGREEMENT\nSupplier: Elmfield Media\nEnd date: 2027-01-15\nNotice days: 30\nAnnual fee pence: 500000\nCurrency: GBP"
+        },
+        {
+          "number": 2,
+          "text": "SYNTHETIC SERVICE SCHEDULE\nObligation: Submit monthly content report"
+        }
+      ]
+    }
+  ],
+  "mock_model_candidates": [
+    {
+      "id": "C001",
+      "revision": "v1",
+      "fields": {
+        "supplier": {
+          "value": "Northbridge Hosting",
+          "page": 1,
+          "quote": "Supplier: Northbridge Hosting"
+        },
+        "end_date": {
+          "value": "2027-02-01",
+          "page": 1,
+          "quote": "End date: 2027-02-01"
+        },
+        "notice_days": {
+          "value": 30,
+          "page": 1,
+          "quote": "Notice days: 30"
+        },
+        "annual_fee_pence": {
+          "value": 240000,
+          "page": 1,
+          "quote": "Annual fee pence: 240000"
+        },
+        "currency": {
+          "value": "GBP",
+          "page": 1,
+          "quote": "Currency: GBP"
+        },
+        "obligation": {
+          "value": "Send monthly uptime report",
+          "page": 2,
+          "quote": "Obligation: Send monthly uptime report"
+        }
+      }
+    },
+    {
+      "id": "C002",
+      "revision": "v1",
+      "fields": {
+        "supplier": {
+          "value": "Oakfield Facilities",
+          "page": 1,
+          "quote": "Supplier: Oakfield Facilities"
+        },
+        "end_date": {
+          "value": "2027-06-30",
+          "page": 1,
+          "quote": "End date: 2027-06-30"
+        },
+        "notice_days": {
+          "value": 60,
+          "page": 1,
+          "quote": "Notice days: 60"
+        },
+        "annual_fee_pence": {
+          "value": 1080000,
+          "page": 1,
+          "quote": "Annual fee pence: 1080000"
+        },
+        "currency": {
+          "value": "GBP",
+          "page": 1,
+          "quote": "Currency: GBP"
+        },
+        "obligation": {
+          "value": "Complete quarterly safety review",
+          "page": 2,
+          "quote": "Obligation: Complete quarterly safety review"
+        }
+      }
+    },
+    {
+      "id": "C003",
+      "revision": "v1",
+      "fields": {
+        "supplier": {
+          "value": "Cedar Logistics",
+          "page": 1,
+          "quote": "Supplier: Cedar Logistics"
+        },
+        "end_date": {
+          "value": "2027-03-01",
+          "page": 1,
+          "quote": "End date: 2027-03-01"
+        },
+        "notice_days": {
+          "value": 30,
+          "page": 1,
+          "quote": "Notice days: 30"
+        },
+        "annual_fee_pence": {
+          "value": 1900000,
+          "page": 1,
+          "quote": "Annual fee pence: 1900000"
+        },
+        "currency": {
+          "value": "GBP",
+          "page": 1,
+          "quote": "Currency: GBP"
+        },
+        "obligation": {
+          "value": "Provide monthly delivery summary",
+          "page": 2,
+          "quote": "Obligation: Provide monthly delivery summary"
+        }
+      }
+    },
+    {
+      "id": "C004",
+      "revision": "v1",
+      "fields": {
+        "supplier": {
+          "value": "Elmfield Media",
+          "page": 1,
+          "quote": "Supplier: Elmfield Media"
+        },
+        "end_date": {
+          "value": "2027-01-15",
+          "page": 1,
+          "quote": "End date: 2027-01-15"
+        },
+        "notice_days": {
+          "value": 30,
+          "page": 1,
+          "quote": "Notice days: 30"
+        },
+        "annual_fee_pence": {
+          "value": 500000,
+          "page": 1,
+          "quote": "Annual fee pence: 500000"
+        },
+        "currency": {
+          "value": "GBP",
+          "page": 1,
+          "quote": "Currency: GBP"
+        },
+        "obligation": {
+          "value": "Submit monthly content report",
+          "page": 2,
+          "quote": "Obligation: Submit monthly content report"
+        }
+      }
+    }
+  ]
+}

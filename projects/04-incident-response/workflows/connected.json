@@ -1,0 +1,427 @@
+{
+  "name": "Enterprise 04 | IT incident response | connected sandbox",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a97f3dbe-e7c7-45b5-82e2-d19af7d7a1c1",
+      "name": "Start manual demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "626d3338-d5ed-4539-8330-a9a998aeb225",
+      "name": "Fetch mock source snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8787/v1/incident-response/input",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "4360bcd7-ff9b-450f-8e20-5e80fb449ef3",
+      "name": "Validate events and deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nstart();\nconst i=j.input,w=j.work;\nensure(Array.isArray(i.events)&&i.events.length<=1000&&Array.isArray(i.runbooks)&&Array.isArray(i.approvals),'Invalid incident input');\nensure(i.service_criticality&&typeof i.service_criticality==='object','Missing service map');\nconst seen=new Map((j.state.seen||[]).map(e=>[e.event_id,e.fingerprint]));\nw.events=[];w.duplicates=0;w.rejected=[];\nfor(const r of i.events){\n if(!r||![r.event_id,r.service,r.environment,r.symptom].every(safeKey)||!iso(r.at)||Date.parse(r.at)>Date.parse(j.now)||hours(j.now,r.at)>24||!Number.isFinite(r.impact_pct)||r.impact_pct<0||r.impact_pct>100||!['ALERT','RECOVERED'].includes(r.kind)||!Object.hasOwn(i.service_criticality,r.service)||!['critical','standard'].includes(i.service_criticality[r.service])){\n  w.rejected.push({event_id:r?.event_id??null,reason:'INVALID_OR_OUT_OF_WINDOW'});continue;\n }\n const e={event_id:r.event_id,service:r.service,environment:r.environment,symptom:r.symptom,at:r.at,impact_pct:r.impact_pct,kind:r.kind};\n const fp=JSON.stringify(e);\n if(seen.has(e.event_id)){if(seen.get(e.event_id)===fp)w.duplicates++;else w.rejected.push({event_id:e.event_id,reason:'ID_COLLISION'});continue;}\n seen.set(e.event_id,fp);w.events.push(e);\n}\nw.events.sort((a,b)=>a.at.localeCompare(b.at)||a.event_id.localeCompare(b.event_id));\nj.state.seen=[...seen].map(([event_id,fingerprint])=>({event_id,fingerprint}));\nconst rbids=new Set();\nfor(const r of i.runbooks){\n ensure(safeKey(r.id)&&!rbids.has(r.id)&&Array.isArray(r.tags)&&r.tags.every(safeKey)&&Array.isArray(r.steps),'Invalid runbook');\n rbids.add(r.id);\n const stepids=new Set();\n for(const s of r.steps){ensure(safeKey(s.id)&&!stepids.has(s.id)&&typeof s.text==='string'&&s.text.length<=500&&['read_only','sensitive'].includes(s.risk),'Invalid runbook step');stepids.add(s.id);}\n}\nreturn result();\n"
+      }
+    },
+    {
+      "id": "75559cc7-5f12-4322-8bfa-318d2c5e1386",
+      "name": "Correlate incidents and retrieve runbooks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work,i=j.input;\nconst incidents=JSON.parse(JSON.stringify(j.state.incidents||[]));\nconst key=e=>[e.service,e.environment,e.symptom].join('|');\nconst rank={P1:1,P2:2,P3:3};\nconst severity=e=>i.service_criticality[e.service]==='critical'&&e.impact_pct>=25?'P1':e.impact_pct>=10?'P2':'P3';\nconst SLA={P1:0.25,P2:1,P3:4};\nw.touched=[];w.retrieval=[];\nfor(const e of w.events){\n const candidate=incidents.filter(x=>x.key===key(e)&&x.status==='OPEN').sort((a,b)=>b.last_event_at.localeCompare(a.last_event_at))[0];\n if(e.kind==='RECOVERED'){\n  if(candidate&&Date.parse(e.at)>=Date.parse(candidate.last_event_at)){\n   candidate.status='RESOLVED';candidate.resolved_at=e.at;candidate.last_event_at=e.at;\n   addAction('incident:resolved:'+candidate.id,'incident_resolved',{incident_id:candidate.id,resolved_at:e.at});\n  }else w.rejected.push({event_id:e.event_id,reason:'UNMATCHED_RECOVERY'});\n  continue;\n }\n let inc=candidate&&Math.abs(hours(e.at,candidate.last_event_at))<=0.25?candidate:null;\n const s=severity(e);\n if(!inc){\n  inc={id:'inc:'+e.service+':'+e.environment+':'+e.symptom+':'+e.event_id,key:key(e),service:e.service,environment:e.environment,symptom:e.symptom,status:'OPEN',severity:s,opened_at:e.at,last_event_at:e.at,event_count:0,max_impact_pct:0};\n  incidents.push(inc);addAction('incident:opened:'+inc.id,'incident_opened',{incident_id:inc.id,severity:s,service:e.service});\n }\n inc.event_count++;inc.max_impact_pct=Math.max(inc.max_impact_pct,e.impact_pct);\n if(Date.parse(e.at)>Date.parse(inc.last_event_at))inc.last_event_at=e.at;\n if(Date.parse(e.at)<Date.parse(inc.opened_at))inc.opened_at=e.at;\n if(rank[s]<rank[inc.severity]){inc.severity=s;addAction('incident:severity:'+inc.id+':'+s,'incident_escalated',{incident_id:inc.id,severity:s});}\n inc.response_due_at=new Date(Date.parse(inc.opened_at)+SLA[inc.severity]*3600000).toISOString();\n if(!w.touched.includes(inc.id))w.touched.push(inc.id);\n}\nfor(const a of i.acknowledgements||[]){\n const inc=incidents.find(x=>x.id===a?.incident_id);\n if(!inc||!safeKey(a.actor)||!Object.hasOwn(i.actors||{},a.actor)||!['incident_commander','responder'].includes(i.actors[a.actor])||!iso(a.at)||Date.parse(a.at)<Date.parse(inc.opened_at)||Date.parse(a.at)>Date.parse(j.now)||(inc.resolved_at&&Date.parse(a.at)>Date.parse(inc.resolved_at)))continue;\n if(!inc.acknowledged_at||Date.parse(a.at)<Date.parse(inc.acknowledged_at))inc.acknowledged_at=a.at;\n}\nfor(const inc of incidents.filter(x=>x.status==='OPEN')){\n const ranked=i.runbooks.map(r=>({r,score:r.tags.reduce((n,t)=>n+(t===inc.service?2:t===inc.symptom?3:t===inc.environment?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.r.id.localeCompare(b.r.id)).slice(0,2).map(x=>x.r);\n w.retrieval.push({incident_id:inc.id,service:inc.service,symptom:inc.symptom,severity:inc.severity,runbooks:ranked});\n if(Date.parse(j.now)>=Date.parse(inc.response_due_at)&&(!inc.acknowledged_at||Date.parse(inc.acknowledged_at)>Date.parse(inc.response_due_at)))addAction('incident:sla:'+inc.id+':'+inc.severity+':'+inc.response_due_at,'incident_sla_escalation',{incident_id:inc.id,severity:inc.severity,response_due_at:inc.response_due_at});\n}\nj.state.incidents=incidents;\nw.model_request={project:'incident-response',incidents:w.retrieval};\nreturn result();\n"
+      }
+    },
+    {
+      "id": "5212ae73-5a1a-464d-8943-b91e5f436371",
+      "name": "Request structured model proposal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/v1/incident-response/model",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.work.model_request) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "eb0b1e03-cb0a-4f43-8a7c-f98203ee877c",
+      "name": "Restore context after model call",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const context = $('Correlate incidents and retrieve runbooks').first().json;\nreturn [{json:{...context, model:$input.first().json}}];"
+      }
+    },
+    {
+      "id": "a3644deb-1e32-402f-8883-36c79ae9af82",
+      "name": "Verify recommendation and approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\n// Recommendations must refer to an exact retrieved, approved runbook step.\n// No incident action executes real infrastructure commands.\nconst w=j.work,i=j.input;w.recommendations=[];w.manual=[];\nconst model=Array.isArray(j.model?.candidates)?j.model.candidates:[];\nfor(const request of w.retrieval){\n const selected=model.filter(x=>x?.incident_id===request.incident_id);\n const c=selected.length===1?selected[0]:null;\n const rb=c?request.runbooks.find(r=>r.id===c.runbook_id):null;\n const step=rb?.steps.find(s=>s.id===c.step_id);\n if(!step||c.quote!==step.text){\n  w.manual.push({incident_id:request.incident_id,reason:'NO_GROUNDED_RECOMMENDATION'});\n  addAction('incident:manual:'+request.incident_id,'manual_triage',{incident_id:request.incident_id,reason:'NO_GROUNDED_RECOMMENDATION'});\n  continue;\n }\n const request_id=['recovery',request.incident_id,rb.id,step.id].join(':');\n const rec={incident_id:request.incident_id,request_id,runbook_id:rb.id,step_id:step.id,quote:step.text,risk:step.risk};\n if(step.risk==='read_only'){\n  w.recommendations.push({...rec,status:'SUGGESTED_READ_ONLY'});continue;\n }\n const inc=j.state.incidents.find(x=>x.id===request.incident_id);\n const valid=i.approvals.filter(a=>a?.request_id===request_id&&safeKey(a.actor)&&Object.hasOwn(i.actors||{},a.actor)&&i.actors[a.actor]==='incident_commander'&&iso(a.at)&&iso(a.expires_at)&&Date.parse(a.at)>=Date.parse(inc.opened_at)&&Date.parse(a.at)<=Date.parse(j.now)&&Date.parse(a.expires_at)>Date.parse(j.now)&&Date.parse(a.expires_at)>Date.parse(a.at));\n const approved=valid.some(a=>a.decision==='APPROVE')&&!valid.some(a=>a.decision==='DECLINE');\n const status=approved?'SIMULATED_APPROVED':'AWAITING_APPROVAL';\n w.recommendations.push({...rec,status});\n addAction(request_id+':'+status,approved?'simulate_recovery_task':'recovery_approval_requested',{request_id,incident_id:request.incident_id,runbook_id:rb.id,step_id:step.id});\n}\nreturn result();\n"
+      }
+    },
+    {
+      "id": "aeb565d4-973d-4d9f-8520-a0e1b52e8bc2",
+      "name": "Build incident report and outbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work,inc=j.state.incidents;\nreturn finish({provider:j.model?.provider||'unavailable',model_error:j.model?.error||null,metrics:{received:j.input.events.length,accepted:w.events.length,duplicates:w.duplicates,rejected:w.rejected.length,open:inc.filter(x=>x.status==='OPEN').length,resolved:inc.filter(x=>x.status==='RESOLVED').length,p1:inc.filter(x=>x.status==='OPEN'&&x.severity==='P1').length},incidents:inc.map(x=>({...x,response_minutes:x.acknowledged_at?hours(x.acknowledged_at,x.opened_at)*60:null,resolution_minutes:x.resolved_at?hours(x.resolved_at,x.opened_at)*60:null})),rejected:w.rejected,recommendations:w.recommendations,manual_triage:w.manual,mode:'SIMULATION_ONLY'});\n"
+      }
+    },
+    {
+      "id": "b4fd85d1-e51f-45b7-8136-990b3312f7ba",
+      "name": "Persist atomically in local mock API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/v1/incident-response/commit",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "29ee5cd1-9ba8-42d4-878b-b693ba448d9d",
+      "name": "Inbound local alert webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-alerts",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "4f0dcb74-2696-4d90-8f9b-ff3a3caa2304"
+    },
+    {
+      "id": "7acc7a39-aae1-499c-888c-a398e1c83dee",
+      "name": "Fetch state for incoming alerts",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        220
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:8787/v1/incident-response/input",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "766dc993-812f-440e-8476-7d2053ff7345",
+      "name": "Use submitted alert batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        220
+      ],
+      "parameters": {
+        "jsCode": "const e=$input.first().json;\nconst body=$('Inbound local alert webhook').first().json.body;\nif(!body || !Array.isArray(body.events) || typeof body.now !== 'string') throw new Error('Submit {now,events}');\ne.now=body.now;e.input.events=body.events;\nreturn [{json:e}];"
+      }
+    },
+    {
+      "id": "bfc2412a-a666-448f-8abf-698ebf0dc506",
+      "name": "Attention required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2160,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "19c04187-e409-42e0-839e-acb3c66e48ed",
+              "leftValue": "={{ $json.report.metrics.rejected > 0 || $json.report.metrics.p1 > 0 || $json.report.manual_triage.length > 0 || $json.report.recommendations.some(r => r.status === \"AWAITING_APPROVAL\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1abc829-4840-4710-8ade-4b992865c773",
+      "name": "Review exceptions and queued actions",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "cc01d2ef-80cf-4db1-892a-5fef922a831c",
+      "name": "Completed without review flags",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3d0463c4-9e01-44f8-811c-831a168132ce",
+      "name": "README | local demo only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "parameters": {
+        "content": "## Enterprise 04 | IT incident response\nStart the included local mock API before executing. HTTP calls are loopback only. Workflow is inactive by default.\nInspect the report and actions in the final nodes. See the project README for tests and limitations.",
+        "height": 220,
+        "width": 430,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Start manual demo": {
+      "main": [
+        [
+          {
+            "node": "Fetch mock source snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch mock source snapshot": {
+      "main": [
+        [
+          {
+            "node": "Validate events and deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate events and deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Correlate incidents and retrieve runbooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correlate incidents and retrieve runbooks": {
+      "main": [
+        [
+          {
+            "node": "Request structured model proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request structured model proposal": {
+      "main": [
+        [
+          {
+            "node": "Restore context after model call",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Restore context after model call": {
+      "main": [
+        [
+          {
+            "node": "Verify recommendation and approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify recommendation and approval": {
+      "main": [
+        [
+          {
+            "node": "Build incident report and outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build incident report and outbox": {
+      "main": [
+        [
+          {
+            "node": "Persist atomically in local mock API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inbound local alert webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch state for incoming alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch state for incoming alerts": {
+      "main": [
+        [
+          {
+            "node": "Use submitted alert batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Use submitted alert batch": {
+      "main": [
+        [
+          {
+            "node": "Validate events and deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist atomically in local mock API": {
+      "main": [
+        [
+          {
+            "node": "Attention required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attention required?": {
+      "main": [
+        [
+          {
+            "node": "Review exceptions and queued actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completed without review flags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

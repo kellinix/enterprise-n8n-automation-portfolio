@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: data-quality HTTP snapshot → exact Code-node engine → transactional persistence
+ok 1 - data-quality HTTP snapshot → exact Code-node engine → transactional persistence
+  ---
+  duration_ms: 56.79326
+  type: 'test'
+  ...
+# Subtest: access-governance HTTP snapshot → exact Code-node engine → transactional persistence
+ok 2 - access-governance HTTP snapshot → exact Code-node engine → transactional persistence
+  ---
+  duration_ms: 22.593133
+  type: 'test'
+  ...
+# Subtest: contract-intelligence HTTP snapshot → exact Code-node engine → transactional persistence
+ok 3 - contract-intelligence HTTP snapshot → exact Code-node engine → transactional persistence
+  ---
+  duration_ms: 20.033509
+  type: 'test'
+  ...
+# Subtest: incident-response HTTP snapshot → exact Code-node engine → transactional persistence
+ok 4 - incident-response HTTP snapshot → exact Code-node engine → transactional persistence
+  ---
+  duration_ms: 31.307757
+  type: 'test'
+  ...
+# Subtest: Optimistic revision conflict rejects concurrent stale snapshot without writing
+ok 5 - Optimistic revision conflict rejects concurrent stale snapshot without writing
+  ---
+  duration_ms: 9.891195
+  type: 'test'
+  ...
+# Subtest: Reused run ID with changed content rejects safely
+ok 6 - Reused run ID with changed content rejects safely
+  ---
+  duration_ms: 8.595208
+  type: 'test'
+  ...
+# Subtest: Action ID collision rolls back entire batch
+ok 7 - Action ID collision rolls back entire batch
+  ---
+  duration_ms: 14.287839
+  type: 'test'
+  ...
+# Subtest: Malformed commit and unknown route return errors
+ok 8 - Malformed commit and unknown route return errors
+  ---
+  duration_ms: 3.700293
+  type: 'test'
+  ...
+# Subtest: Mock model returns only requested documents
+ok 9 - Mock model returns only requested documents
+  ---
+  duration_ms: 3.894271
+  type: 'test'
+  ...
+# Subtest: Optional Gemini adapter handles structured response without contacting provider
+ok 10 - Optional Gemini adapter handles structured response without contacting provider
+  ---
+  duration_ms: 0.722196
+  type: 'test'
+  ...
+# Subtest: Optional Gemini adapter errors never silently substitute approval data
+ok 11 - Optional Gemini adapter errors never silently substitute approval data
+  ---
+  duration_ms: 0.206273
+  type: 'test'
+  ...
+# Subtest: 01-data-quality export integrity
+ok 12 - 01-data-quality export integrity
+  ---
+  duration_ms: 3.300877
+  type: 'test'
+  ...
+# Subtest: 02-access-governance export integrity
+ok 13 - 02-access-governance export integrity
+  ---
+  duration_ms: 1.29526
+  type: 'test'
+  ...
+# Subtest: 03-contract-intelligence export integrity
+ok 14 - 03-contract-intelligence export integrity
+  ---
+  duration_ms: 0.731817
+  type: 'test'
+  ...
+# Subtest: 04-incident-response export integrity
+ok 15 - 04-incident-response export integrity
+  ---
+  duration_ms: 1.384975
+  type: 'test'
+  ...
+# Subtest: DQ mixed fixtures conserve counts and block publication
+ok 16 - DQ mixed fixtures conserve counts and block publication
+  ---
+  duration_ms: 3.508371
+  type: 'test'
+  ...
+# Subtest: DQ clean source publishes correct control totals
+ok 17 - DQ clean source publishes correct control totals
+  ---
+  duration_ms: 2.404421
+  type: 'test'
+  ...
+# Subtest: DQ missing required source fails closed
+ok 18 - DQ missing required source fails closed
+  ---
+  duration_ms: 0.840899
+  type: 'test'
+  ...
+# Subtest: DQ schema drift and count mismatch fail closed
+ok 19 - DQ schema drift and count mismatch fail closed
+  ---
+  duration_ms: 0.940391
+  type: 'test'
+  ...
+# Subtest: DQ malformed CSV quarantines entire source
+ok 20 - DQ malformed CSV quarantines entire source
+  ---
+  duration_ms: 1.60075
+  type: 'test'
+  ...
+# Subtest: DQ invalid numeric text is rejected
+ok 21 - DQ invalid numeric text is rejected
+  ---
+  duration_ms: 1.016744
+  type: 'test'
+  ...
+# Subtest: DQ baseline deviation blocks reporting even when totals reconcile
+ok 22 - DQ baseline deviation blocks reporting even when totals reconcile
+  ---
+  duration_ms: 0.87672
+  type: 'test'
+  ...
+# Subtest: Access fixture only applies explicitly authorised joiner and privileged mover
+ok 23 - Access fixture only applies explicitly authorised joiner and privileged mover
+  ---
+  duration_ms: 2.413332
+  type: 'test'
+  ...
+# Subtest: Access wrong manager cannot approve
+ok 24 - Access wrong manager cannot approve
+  ---
+  duration_ms: 2.00143
+  type: 'test'
+  ...
+# Subtest: Access missing second approval blocks privileged role
+ok 25 - Access missing second approval blocks privileged role
+  ---
+  duration_ms: 2.663574
+  type: 'test'
+  ...
+# Subtest: Access valid decline vetoes approval
+ok 26 - Access valid decline vetoes approval
+  ---
+  duration_ms: 0.996398
+  type: 'test'
+  ...
+# Subtest: Access expired leaver approval blocks revocation, reissue succeeds
+ok 27 - Access expired leaver approval blocks revocation, reissue succeeds
+  ---
+  duration_ms: 1.055202
+  type: 'test'
+  ...
+# Subtest: Access stale approval cannot authorize changed target policy
+ok 28 - Access stale approval cannot authorize changed target policy
+  ---
+  duration_ms: 0.646389
+  type: 'test'
+  ...
+# Subtest: Access repeat run does not apply the same mutations
+ok 29 - Access repeat run does not apply the same mutations
+  ---
+  duration_ms: 0.720449
+  type: 'test'
+  ...
+# Subtest: Contract evidence and conflict checks protect the register
+ok 30 - Contract evidence and conflict checks protect the register
+  ---
+  duration_ms: 2.689663
+  type: 'test'
+  ...
+# Subtest: Contract unavailable model fails closed
+ok 31 - Contract unavailable model fails closed
+  ---
+  duration_ms: 1.528728
+  type: 'test'
+  ...
+# Subtest: Contract repeated candidate is not unique
+ok 32 - Contract repeated candidate is not unique
+  ---
+  duration_ms: 1.291355
+  type: 'test'
+  ...
+# Subtest: Contract invalid calendar date blocked
+ok 33 - Contract invalid calendar date blocked
+  ---
+  duration_ms: 0.864066
+  type: 'test'
+  ...
+# Subtest: Contract newer unverified revision suppresses old reminder
+ok 34 - Contract newer unverified revision suppresses old reminder
+  ---
+  duration_ms: 1.360713
+  type: 'test'
+  ...
+# Subtest: Contract identical rerun keeps same reminder ids
+ok 35 - Contract identical rerun keeps same reminder ids
+  ---
+  duration_ms: 2.538722
+  type: 'test'
+  ...
+# Subtest: Incident deduplicates, correlates, raises severity and resolves independently
+ok 36 - Incident deduplicates, correlates, raises severity and resolves independently
+  ---
+  duration_ms: 10.999208
+  type: 'test'
+  ...
+# Subtest: Incident repeat event IDs are not counted again
+ok 37 - Incident repeat event IDs are not counted again
+  ---
+  duration_ms: 2.883388
+  type: 'test'
+  ...
+# Subtest: Incident collision is rejected, not treated as new event
+ok 38 - Incident collision is rejected, not treated as new event
+  ---
+  duration_ms: 0.761762
+  type: 'test'
+  ...
+# Subtest: Incident sensitive action requires an authorized, unexpired exact request
+ok 39 - Incident sensitive action requires an authorized, unexpired exact request
+  ---
+  duration_ms: 2.146668
+  type: 'test'
+  ...
+# Subtest: Incident hallucinated quote cannot become recovery task
+ok 40 - Incident hallucinated quote cannot become recovery task
+  ---
+  duration_ms: 0.525616
+  type: 'test'
+  ...
+# Subtest: Incident recovery from a different environment cannot close production event
+ok 41 - Incident recovery from a different environment cannot close production event
+  ---
+  duration_ms: 0.658698
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 309.153025

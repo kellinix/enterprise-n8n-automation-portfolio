@@ -1,0 +1,318 @@
+{
+  "name": "Enterprise 01 | Data quality and reliability | connected sandbox",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c3565bc8-7ea5-4b78-8311-9586cfa0b0bd",
+      "name": "Start manual demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "c3bb87b7-3a32-4a8f-8298-3b8424ccb96b",
+      "name": "Fetch mock source snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8787/v1/data-quality/input",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "58922f9c-c247-443e-85d4-e430a7cb65a0",
+      "name": "Daily schedule (enable only after setup)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2da85426-5042-4555-8c6f-1ab8bd314e92",
+      "name": "Normalize source snapshots",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nstart();\nconst expected=['transaction_id','store_id','event_at','amount_pence','currency'];\nconst parseCsv = text => {\n  ensure(typeof text==='string' && text.length <= 200000,'CSV too large');\n  const rows=[];let row=[],field='',q=false,closed=false;\n  for(let i=0;i<text.length;i++){\n    const c=text[i];\n    if(q){if(c==='\"'&&text[i+1]==='\"'){field+='\"';i++;}else if(c==='\"'){q=false;closed=true;}else field+=c;continue;}\n    if(closed && ![',','\\n','\\r'].includes(c))throw Error('Malformed CSV after quote');\n    if(c==='\"'){ensure(!field&&!closed,'Malformed quote');q=true;}\n    else if(c===','){row.push(field);field='';closed=false;}\n    else if(c==='\\n'||c==='\\r'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(field);if(row.some(Boolean))rows.push(row);row=[];field='';closed=false;}\n    else field+=c;\n  }\n  ensure(!q,'Unclosed CSV quote');if(row.length||field){row.push(field);rows.push(row);}\n  ensure(rows.length>0,'Empty CSV');\n  const header=rows.shift();ensure(new Set(header).size===header.length,'Duplicate CSV headers');\n  return {columns:header,rows:rows.map(r=>r.length===header.length ? Object.fromEntries(header.map((h,i)=>[h,r[i]])) : {malformed_row:r})};\n};\nensure(Array.isArray(j.input.sources)&&j.input.sources.length<=20,'Invalid sources');\nconst names=new Set();j.work.sources=[];j.work.ingest_errors=[];\nfor(const s of j.input.sources){\n  ensure(safeKey(s.id)&&!names.has(s.id),'Duplicate/invalid source ID');names.add(s.id);\n  try{\n    const data=s.format==='csv'?parseCsv(s.data):s.format==='json'&&Array.isArray(s.data)?{rows:s.data,columns:s.columns}:null;\n    ensure(data&&Array.isArray(data.columns)&&data.rows.length<=10000,'Invalid source payload');\n    ensure(new Set(data.columns).size===data.columns.length,'Duplicate columns');\n    j.work.sources.push({...s,...data,expected});\n  }catch(e){j.work.ingest_errors.push({source:s.id,reason:e.message});}\n}\nfor(const id of j.input.required_sources||[]){ensure(safeKey(id),\"Invalid required source\");if(!names.has(id))j.work.ingest_errors.push({source:id,reason:\"REQUIRED_SOURCE_MISSING\"});}\nreturn result();\n"
+      }
+    },
+    {
+      "id": "6cf46d9e-d4b9-4dba-8ec6-e7f36b607929",
+      "name": "Validate rows and freshness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst stage=j.work;stage.valid=[];stage.quarantine=[];stage.findings=[];\nfor(const e of stage.ingest_errors) stage.findings.push({source:e.source,code:'INGEST_ERROR',severity:'critical',detail:e.reason});\nconst globalIds=new Map();\nfor(const s of stage.sources){\n const missing=s.expected.filter(c=>!s.columns.includes(c)), extra=s.columns.filter(c=>!s.expected.includes(c));\n const stale=!iso(s.generated_at)||!Number.isFinite(s.max_age_hours)||s.max_age_hours<=0||hours(j.now,s.generated_at)>s.max_age_hours||hours(j.now,s.generated_at)<0;\n if(missing.length||extra.length)stage.findings.push({source:s.id,code:'SCHEMA_DRIFT',severity:'critical',detail:{missing,extra}});\n if(stale)stage.findings.push({source:s.id,code:'STALE_SOURCE',severity:'critical'});\n if(!s.rows.length)stage.findings.push({source:s.id,code:'EMPTY_SOURCE',severity:'critical'});\n for(const [index,r] of s.rows.entries()){\n  const reasons=[];\n  if(!r||typeof r!=='object'||Array.isArray(r)){stage.quarantine.push({source:s.id,index,reasons:['NOT_OBJECT']});continue;}\n  if(missing.length||extra.length)reasons.push('SCHEMA_DRIFT');\n  if(stale)reasons.push('STALE_SOURCE');\n  if(Object.keys(r).some(k=>!s.expected.includes(k)))reasons.push('UNEXPECTED_FIELD');\n  if(!safeKey(r.transaction_id)||!safeKey(r.store_id))reasons.push('INVALID_KEY');\n  if(!iso(r.event_at)||Date.parse(r.event_at)>Date.parse(j.now))reasons.push('INVALID_EVENT_TIME');\n  const amount=typeof r.amount_pence==='string'&&/^(0|[1-9]\\d*)$/.test(r.amount_pence)?Number(r.amount_pence):r.amount_pence;\n  if(!Number.isSafeInteger(amount)||amount<0||amount>1000000000)reasons.push('INVALID_AMOUNT');\n  if(r.currency!=='GBP')reasons.push('INVALID_CURRENCY');\n  const entry={source:s.id,index,reasons,row:{...r,amount_pence:amount}};\n  if(safeKey(r.transaction_id)){\n    if(!globalIds.has(r.transaction_id))globalIds.set(r.transaction_id,[]);\n    globalIds.get(r.transaction_id).push(entry);\n  }\n  (reasons.length?stage.quarantine:stage.valid).push(entry);\n }\n}\nfor(const group of globalIds.values()) if(group.length>1){\n for(const e of group){if(!e.reasons.includes('DUPLICATE_KEY'))e.reasons.push('DUPLICATE_KEY');if(!stage.quarantine.includes(e))stage.quarantine.push(e);}\n}\nstage.valid=stage.valid.filter(e=>!e.reasons.length);\nreturn result();\n"
+      }
+    },
+    {
+      "id": "f20bc255-fbcc-4c3c-8482-ccdfe5bfd825",
+      "name": "Reconcile and detect anomalies",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work;\nfor(const s of w.sources){\n const seen=s.rows.length;\n const actualAmount=s.rows.reduce((a,r)=>{\n  const n=typeof r?.amount_pence==='string'&&/^(0|[1-9]\\d*)$/.test(r.amount_pence)?Number(r.amount_pence):r?.amount_pence;\n  return a+(Number.isSafeInteger(n)&&n>=0&&n<=1000000000?n:0);\n },0);\n if(!Number.isSafeInteger(s.control_count)||seen!==s.control_count)w.findings.push({source:s.id,code:'COUNT_CONTROL_MISMATCH',severity:'critical',detail:{expected:s.control_count,actual:seen}});\n if(!Number.isSafeInteger(s.control_amount_pence)||s.control_amount_pence!==actualAmount)w.findings.push({source:s.id,code:'AMOUNT_CONTROL_MISMATCH',severity:'critical',detail:{expected:s.control_amount_pence,actual:actualAmount}});\n if(Number.isFinite(s.baseline_count)&&s.baseline_count>0&&Math.abs(seen-s.baseline_count)/s.baseline_count>=0.3)w.findings.push({source:s.id,code:'VOLUME_ANOMALY',severity:'high',detail:{baseline:s.baseline_count,actual:seen}});\n}\nif(w.quarantine.length)w.findings.push({source:'all',code:'QUARANTINED_ROWS',severity:'critical',detail:w.quarantine.length});\nif(!w.sources.length)w.findings.push({source:'all',code:'NO_SOURCES',severity:'critical'});\nw.metrics={received:w.sources.reduce((n,s)=>n+s.rows.length,0),accepted:w.valid.length,quarantined:w.quarantine.length,rejected_sources:w.ingest_errors.length,accepted_pence:w.valid.reduce((n,e)=>n+e.row.amount_pence,0)};\nensure(w.metrics.received===w.metrics.accepted+w.metrics.quarantined,'Count conservation failure');\nw.publish=w.findings.length===0;\nreturn result();\n"
+      }
+    },
+    {
+      "id": "13995aed-6cd8-427c-806c-bb0d4b00da02",
+      "name": "Build quality report and outbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work;\nconst owners=j.input.owners||{};\nconst day=j.now.slice(0,10);\nfor(const f of w.findings) {\n const owner=Object.hasOwn(owners,f.source)?owners[f.source]:owners.default||'data-operations';\n addAction('dq:'+day+':'+f.source+':'+f.code,'quality_alert',{owner,code:f.code,source:f.source,severity:f.severity});\n}\nif(w.publish)addAction('dq:publish:'+j.run_id,'publish_snapshot',{count:w.metrics.accepted,amount_pence:w.metrics.accepted_pence});\nj.state.last_summary={at:j.now,status:w.publish?'READY':'BLOCKED',metrics:w.metrics};\nconst report={status:w.publish?'READY':'BLOCKED',metrics:w.metrics,findings:w.findings,quarantine:w.quarantine,publishable:w.publish?w.valid.map(e=>e.row):[],owner_actions:j.actions.length};\nreturn finish(report);\n"
+      }
+    },
+    {
+      "id": "836d9414-2468-4c0f-8c01-7cf71e4f35df",
+      "name": "Persist atomically in local mock API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/v1/data-quality/commit",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "b560ccb3-5703-4bfc-8863-252ca4fb2442",
+      "name": "Attention required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7df030f6-c408-48ab-87bd-04f9c1b04a98",
+              "leftValue": "={{ $json.report.status === \"BLOCKED\" }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a6d62d24-d2fc-4a67-8747-2aacfebb53e3",
+      "name": "Review exceptions and queued actions",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "66699de7-7255-4d81-8dcf-d7427d7dc981",
+      "name": "Completed without review flags",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9e731128-b1a3-4ac7-8aa2-e6c3722941df",
+      "name": "README | local demo only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "parameters": {
+        "content": "## Enterprise 01 | Data quality and reliability\nStart the included local mock API before executing. HTTP calls are loopback only. Workflow is inactive by default.\nInspect the report and actions in the final nodes. See the project README for tests and limitations.",
+        "height": 220,
+        "width": 430,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Start manual demo": {
+      "main": [
+        [
+          {
+            "node": "Fetch mock source snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily schedule (enable only after setup)": {
+      "main": [
+        [
+          {
+            "node": "Fetch mock source snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch mock source snapshot": {
+      "main": [
+        [
+          {
+            "node": "Normalize source snapshots",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize source snapshots": {
+      "main": [
+        [
+          {
+            "node": "Validate rows and freshness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate rows and freshness": {
+      "main": [
+        [
+          {
+            "node": "Reconcile and detect anomalies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reconcile and detect anomalies": {
+      "main": [
+        [
+          {
+            "node": "Build quality report and outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build quality report and outbox": {
+      "main": [
+        [
+          {
+            "node": "Persist atomically in local mock API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist atomically in local mock API": {
+      "main": [
+        [
+          {
+            "node": "Attention required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attention required?": {
+      "main": [
+        [
+          {
+            "node": "Review exceptions and queued actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completed without review flags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

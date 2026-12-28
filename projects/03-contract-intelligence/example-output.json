@@ -1,0 +1,381 @@
+{
+  "project": "contract-intelligence",
+  "run_id": "test-contract-intelligence",
+  "expected_revision": 0,
+  "state": {
+    "register": [
+      {
+        "id": "C001",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "source": "mock-drive/C001.pdf",
+        "supplier": "Northbridge Hosting",
+        "end_date": "2027-02-01",
+        "notice_days": 30,
+        "annual_fee_pence": 240000,
+        "currency": "GBP",
+        "obligation": "Send monthly uptime report",
+        "notice_deadline": "2027-01-02",
+        "evidence": {
+          "supplier": {
+            "page": 1,
+            "quote": "Supplier: Northbridge Hosting"
+          },
+          "end_date": {
+            "page": 1,
+            "quote": "End date: 2027-02-01"
+          },
+          "notice_days": {
+            "page": 1,
+            "quote": "Notice days: 30"
+          },
+          "annual_fee_pence": {
+            "page": 1,
+            "quote": "Annual fee pence: 240000"
+          },
+          "currency": {
+            "page": 1,
+            "quote": "Currency: GBP"
+          },
+          "obligation": {
+            "page": 2,
+            "quote": "Obligation: Send monthly uptime report"
+          }
+        },
+        "verification": "EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL"
+      },
+      {
+        "id": "C004",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "source": "mock-drive/C004.pdf",
+        "supplier": "Elmfield Media",
+        "end_date": "2027-01-15",
+        "notice_days": 30,
+        "annual_fee_pence": 500000,
+        "currency": "GBP",
+        "obligation": "Submit monthly content report",
+        "notice_deadline": "2026-12-16",
+        "evidence": {
+          "supplier": {
+            "page": 1,
+            "quote": "Supplier: Elmfield Media"
+          },
+          "end_date": {
+            "page": 1,
+            "quote": "End date: 2027-01-15"
+          },
+          "notice_days": {
+            "page": 1,
+            "quote": "Notice days: 30"
+          },
+          "annual_fee_pence": {
+            "page": 1,
+            "quote": "Annual fee pence: 500000"
+          },
+          "currency": {
+            "page": 1,
+            "quote": "Currency: GBP"
+          },
+          "obligation": {
+            "page": 2,
+            "quote": "Obligation: Submit monthly content report"
+          }
+        },
+        "verification": "EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL"
+      }
+    ],
+    "review": [
+      {
+        "id": "C002",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "reasons": [
+          "notice_days:CONFLICTING_LINES"
+        ]
+      },
+      {
+        "id": "C003",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "reasons": [
+          "annual_fee_pence:EVIDENCE_MISMATCH"
+        ]
+      }
+    ]
+  },
+  "report": {
+    "provider": "mock",
+    "model_error": null,
+    "metrics": {
+      "received": 4,
+      "evidence_verified": 2,
+      "review_queue": 2,
+      "reminders": 2
+    },
+    "verified": [
+      {
+        "id": "C001",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "source": "mock-drive/C001.pdf",
+        "supplier": "Northbridge Hosting",
+        "end_date": "2027-02-01",
+        "notice_days": 30,
+        "annual_fee_pence": 240000,
+        "currency": "GBP",
+        "obligation": "Send monthly uptime report",
+        "notice_deadline": "2027-01-02",
+        "evidence": {
+          "supplier": {
+            "page": 1,
+            "quote": "Supplier: Northbridge Hosting"
+          },
+          "end_date": {
+            "page": 1,
+            "quote": "End date: 2027-02-01"
+          },
+          "notice_days": {
+            "page": 1,
+            "quote": "Notice days: 30"
+          },
+          "annual_fee_pence": {
+            "page": 1,
+            "quote": "Annual fee pence: 240000"
+          },
+          "currency": {
+            "page": 1,
+            "quote": "Currency: GBP"
+          },
+          "obligation": {
+            "page": 2,
+            "quote": "Obligation: Send monthly uptime report"
+          }
+        },
+        "verification": "EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL"
+      },
+      {
+        "id": "C004",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "source": "mock-drive/C004.pdf",
+        "supplier": "Elmfield Media",
+        "end_date": "2027-01-15",
+        "notice_days": 30,
+        "annual_fee_pence": 500000,
+        "currency": "GBP",
+        "obligation": "Submit monthly content report",
+        "notice_deadline": "2026-12-16",
+        "evidence": {
+          "supplier": {
+            "page": 1,
+            "quote": "Supplier: Elmfield Media"
+          },
+          "end_date": {
+            "page": 1,
+            "quote": "End date: 2027-01-15"
+          },
+          "notice_days": {
+            "page": 1,
+            "quote": "Notice days: 30"
+          },
+          "annual_fee_pence": {
+            "page": 1,
+            "quote": "Annual fee pence: 500000"
+          },
+          "currency": {
+            "page": 1,
+            "quote": "Currency: GBP"
+          },
+          "obligation": {
+            "page": 2,
+            "quote": "Obligation: Submit monthly content report"
+          }
+        },
+        "verification": "EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL"
+      }
+    ],
+    "review": [
+      {
+        "id": "C002",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "reasons": [
+          "notice_days:CONFLICTING_LINES"
+        ]
+      },
+      {
+        "id": "C003",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "reasons": [
+          "annual_fee_pence:EVIDENCE_MISMATCH"
+        ]
+      }
+    ],
+    "register": [
+      {
+        "id": "C001",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "source": "mock-drive/C001.pdf",
+        "supplier": "Northbridge Hosting",
+        "end_date": "2027-02-01",
+        "notice_days": 30,
+        "annual_fee_pence": 240000,
+        "currency": "GBP",
+        "obligation": "Send monthly uptime report",
+        "notice_deadline": "2027-01-02",
+        "evidence": {
+          "supplier": {
+            "page": 1,
+            "quote": "Supplier: Northbridge Hosting"
+          },
+          "end_date": {
+            "page": 1,
+            "quote": "End date: 2027-02-01"
+          },
+          "notice_days": {
+            "page": 1,
+            "quote": "Notice days: 30"
+          },
+          "annual_fee_pence": {
+            "page": 1,
+            "quote": "Annual fee pence: 240000"
+          },
+          "currency": {
+            "page": 1,
+            "quote": "Currency: GBP"
+          },
+          "obligation": {
+            "page": 2,
+            "quote": "Obligation: Send monthly uptime report"
+          }
+        },
+        "verification": "EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL"
+      },
+      {
+        "id": "C004",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "source": "mock-drive/C004.pdf",
+        "supplier": "Elmfield Media",
+        "end_date": "2027-01-15",
+        "notice_days": 30,
+        "annual_fee_pence": 500000,
+        "currency": "GBP",
+        "obligation": "Submit monthly content report",
+        "notice_deadline": "2026-12-16",
+        "evidence": {
+          "supplier": {
+            "page": 1,
+            "quote": "Supplier: Elmfield Media"
+          },
+          "end_date": {
+            "page": 1,
+            "quote": "End date: 2027-01-15"
+          },
+          "notice_days": {
+            "page": 1,
+            "quote": "Notice days: 30"
+          },
+          "annual_fee_pence": {
+            "page": 1,
+            "quote": "Annual fee pence: 500000"
+          },
+          "currency": {
+            "page": 1,
+            "quote": "Currency: GBP"
+          },
+          "obligation": {
+            "page": 2,
+            "quote": "Obligation: Submit monthly content report"
+          }
+        },
+        "verification": "EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL"
+      }
+    ],
+    "open_review": [
+      {
+        "id": "C002",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "reasons": [
+          "notice_days:CONFLICTING_LINES"
+        ]
+      },
+      {
+        "id": "C003",
+        "revision": "v1",
+        "received_at": "2026-12-27T12:00:00Z",
+        "reasons": [
+          "annual_fee_pence:EVIDENCE_MISMATCH"
+        ]
+      }
+    ],
+    "reminders": [
+      {
+        "id": "C001",
+        "revision": "v1",
+        "supplier": "Northbridge Hosting",
+        "notice_deadline": "2027-01-02",
+        "bucket": "WITHIN_7_DAYS"
+      },
+      {
+        "id": "C004",
+        "revision": "v1",
+        "supplier": "Elmfield Media",
+        "notice_deadline": "2026-12-16",
+        "bucket": "OVERDUE"
+      }
+    ],
+    "disclaimer": "Evidence matching only; contractual interpretation and authorization require human review."
+  },
+  "actions": [
+    {
+      "id": "contract:notice:C001:v1:WITHIN_7_DAYS",
+      "type": "renewal_reminder",
+      "payload": {
+        "id": "C001",
+        "revision": "v1",
+        "supplier": "Northbridge Hosting",
+        "notice_deadline": "2027-01-02",
+        "bucket": "WITHIN_7_DAYS"
+      }
+    },
+    {
+      "id": "contract:notice:C004:v1:OVERDUE",
+      "type": "renewal_reminder",
+      "payload": {
+        "id": "C004",
+        "revision": "v1",
+        "supplier": "Elmfield Media",
+        "notice_deadline": "2026-12-16",
+        "bucket": "OVERDUE"
+      }
+    },
+    {
+      "id": "contract:review:C002:v1",
+      "type": "contract_review",
+      "payload": {
+        "id": "C002",
+        "revision": "v1",
+        "reasons": [
+          "notice_days:CONFLICTING_LINES"
+        ]
+      }
+    },
+    {
+      "id": "contract:review:C003:v1",
+      "type": "contract_review",
+      "payload": {
+        "id": "C003",
+        "revision": "v1",
+        "reasons": [
+          "annual_fee_pence:EVIDENCE_MISMATCH"
+        ]
+      }
+    }
+  ],
+  "branch": "review"
+}

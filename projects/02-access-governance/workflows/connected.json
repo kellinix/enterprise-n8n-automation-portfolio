@@ -1,0 +1,318 @@
+{
+  "name": "Enterprise 02 | Access governance | connected sandbox",
+  "active": false,
+  "nodes": [
+    {
+      "id": "6a38a747-1fb7-4463-8cbb-2b582e847da8",
+      "name": "Start manual demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "4637adab-e5fc-48b2-82bf-742d8cb49196",
+      "name": "Fetch mock source snapshot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:8787/v1/access-governance/input",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "534a5e60-4b1a-4d27-844a-648037480f0d",
+      "name": "Daily schedule (enable only after setup)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -220
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8485bb8f-e565-4a45-897e-c1ad69aaf283",
+      "name": "Validate HR and directory snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nstart();\nconst i=j.input;\nensure(Array.isArray(i.hr)&&Array.isArray(i.directory)&&Array.isArray(i.approvals),'Invalid HR/directory/approval data');\nensure(safeKey(i.policy_version)&&i.policy&&typeof i.policy==='object'&&i.actors&&typeof i.actors==='object','Missing policy');\nconst validateRole=r=>safeKey(r);\nconst people=new Set();\nfor(const p of i.hr){\n ensure(safeKey(p.person_id)&&!people.has(p.person_id)&&safeKey(p.revision)&&iso(p.changed_at)&&['ACTIVE','LEFT'].includes(p.status)&&safeKey(p.role)&&safeKey(p.manager),'Invalid HR row');people.add(p.person_id);\n ensure(Date.parse(p.changed_at)<=Date.parse(j.now),'Future HR change');\n}\nfor(const roles of Object.values(i.policy)) ensure(Array.isArray(roles)&&roles.every(validateRole),'Invalid entitlement matrix');\nconst directory=JSON.parse(JSON.stringify(j.state.directory??i.directory));\nconst accounts=new Set();\nfor(const a of directory){ensure(safeKey(a.person_id)&&!accounts.has(a.person_id)&&typeof a.enabled==='boolean'&&Array.isArray(a.roles)&&a.roles.every(validateRole),'Invalid directory account');accounts.add(a.person_id);a.roles=unique(a.roles);}\nj.work.directory=directory;\nj.work.authorized=[];j.work.pending=[];j.work.rejected=[];j.work.applied=[];\nreturn result();\n"
+      }
+    },
+    {
+      "id": "8e9eac3e-72dd-488d-8b33-4b22ae8599a5",
+      "name": "Plan role changes and risks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst i=j.input,w=j.work;w.plans=[];w.risks=[];\nconst lookup=new Map(w.directory.map(a=>[a.person_id,a]));\nconst hr=new Map(i.hr.map(p=>[p.person_id,p]));\nfor(const p of i.hr){\n const actual=lookup.get(p.person_id);\n const before={exists:!!actual,enabled:actual?.enabled??false,roles:unique(actual?.roles??[])};\n if(p.status==='ACTIVE'&&!Object.hasOwn(i.policy,p.role)){w.risks.push({person_id:p.person_id,code:'UNKNOWN_ROLE',severity:'high'});continue;}\n if(!actual&&p.status==='LEFT')continue;\n const after=p.status==='LEFT'?{exists:true,enabled:false,roles:[]}:{exists:true,enabled:true,roles:unique(i.policy[p.role])};\n if(JSON.stringify(before)===JSON.stringify(after))continue;\n const excess=before.roles.filter(x=>!after.roles.includes(x));\n const privileged=after.roles.some(x=>(i.privileged||[]).includes(x)&&!before.roles.includes(x));\n const kind=p.status==='LEFT'?'LEAVER':!actual?'JOINER':'MOVER_OR_DRIFT';\n const required=kind==='LEAVER'?['security']:privileged||excess.length?['manager','security']:['manager'];\n const id=['access',p.person_id,p.revision,i.policy_version,before.exists?'1':'0',before.enabled?'1':'0',before.roles.join(','),after.enabled?'1':'0',after.roles.join(',')].join(':');\n w.plans.push({id,person_id:p.person_id,kind,before,after,revision:p.revision,manager:p.manager,required,changed_at:p.changed_at});\n if(kind==='LEAVER'||excess.length)w.risks.push({person_id:p.person_id,code:kind==='LEAVER'?'ACTIVE_LEAVER':'EXCESS_ROLE',severity:kind==='LEAVER'?'critical':'high'});\n}\nfor(const a of w.directory)if(a.enabled&&!hr.has(a.person_id))w.risks.push({person_id:a.person_id,code:'ORPHAN_ACCOUNT',severity:'critical'});\nreturn result();\n"
+      }
+    },
+    {
+      "id": "dfc9ac52-0bb1-40aa-861b-d5793d31a088",
+      "name": "Check exact approval and simulate change",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\n// All approvals and directory changes are synthetic. Actors come from a mock\n// allowlist, not from untrusted approval role strings.\nconst i=j.input,w=j.work;\nconst approvals=i.approvals;\nconst roleFor=(a,p)=>{\n if(!safeKey(a.actor)||!Object.hasOwn(i.actors,a.actor))return null;\n const role=i.actors[a.actor];\n if(role==='manager'&&a.actor!==p.manager)return null;\n return ['manager','security'].includes(role)?role:null;\n};\nfor(const p of w.plans){\n const valid=new Set();let declined=false;\n for(const a of approvals.filter(a=>a?.request_id===p.id)){\n  const role=roleFor(a,p);\n  if(!role||!p.required.includes(role)||!iso(a.at)||!iso(a.expires_at)||Date.parse(a.at)<Date.parse(p.changed_at)||Date.parse(a.at)>Date.parse(j.now)||Date.parse(a.expires_at)<=Date.parse(j.now)||Date.parse(a.expires_at)<=Date.parse(a.at)||!['APPROVE','DECLINE'].includes(a.decision)){\n   w.rejected.push({request_id:p.id,actor:a.actor??null,reason:'INVALID_OR_EXPIRED_APPROVAL'});continue;\n  }\n  if(a.decision==='APPROVE')valid.add(role);else declined=true;\n }\n if(declined){w.pending.push({...p,status:'DECLINED'});continue;}\n if(!p.required.every(r=>valid.has(r))){w.pending.push({...p,status:'PENDING'});continue;}\n // Compare exact state once more before recording the simulated mutation.\n const idx=w.directory.findIndex(a=>a.person_id===p.person_id),actual=w.directory[idx];\n const before={exists:!!actual,enabled:actual?.enabled??false,roles:unique(actual?.roles??[])};\n if(JSON.stringify(before)!==JSON.stringify(p.before)){w.pending.push({...p,status:'STALE'});continue;}\n const next={person_id:p.person_id,enabled:p.after.enabled,roles:p.after.roles};\n if(idx<0)w.directory.push(next);else w.directory[idx]=next;\n w.applied.push({...p,status:'SIMULATED_APPLIED'});\n addAction(p.id,'simulate_directory_change',{person_id:p.person_id,before:p.before,after:p.after,kind:p.kind});\n}\nfor(const a of approvals)if(!w.plans.some(p=>p.id===a?.request_id))w.rejected.push({request_id:a?.request_id??null,actor:a?.actor??null,reason:'NO_CURRENT_MATCHING_REQUEST'});\nj.state.directory=w.directory;\nreturn result();\n"
+      }
+    },
+    {
+      "id": "a5e9930a-ccd0-4693-88a4-b6732b5ec935",
+      "name": "Build access audit and outbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work;\nfor(const p of w.pending){\n addAction(p.id+':'+p.status,'access_review',{request_id:p.id,person_id:p.person_id,required:p.required,status:p.status,kind:p.kind});\n if(p.kind==='LEAVER'&&hours(j.now,p.changed_at)>=4)addAction(p.id+':sla','security_escalation',{request_id:p.id,person_id:p.person_id,reason:'LEAVER_PENDING_OVER_4H'});\n}\nfor(const r of w.risks)addAction('access:risk:'+j.now.slice(0,10)+':'+r.person_id+':'+r.code,'security_risk',r);\nconst report={mode:'SIMULATION_ONLY',metrics:{planned:w.plans.length,applied:w.applied.length,pending:w.pending.length,risks:w.risks.length,rejected_approvals:w.rejected.length},applied:w.applied,pending:w.pending,risks:w.risks,rejected_approvals:w.rejected,directory:w.directory};\nreturn finish(report);\n"
+      }
+    },
+    {
+      "id": "5f740a5b-3da2-4d7a-8b15-04ece6365db4",
+      "name": "Persist atomically in local mock API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8787/v1/access-governance/commit",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1000
+    },
+    {
+      "id": "e797ab1b-a375-4f3c-895f-7d53c0615d8f",
+      "name": "Attention required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a18a2ea4-81f4-4e55-8ca6-c4964818864a",
+              "leftValue": "={{ $json.report.metrics.pending > 0 || $json.report.metrics.risks > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "643b87ff-e76e-4d28-8b85-342dbfcd6353",
+      "name": "Review exceptions and queued actions",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "eaa56875-ea1d-450f-8d26-58b1b6c96504",
+      "name": "Completed without review flags",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2244e66d-507b-4098-8573-6ac01f62b36f",
+      "name": "README | local demo only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "parameters": {
+        "content": "## Enterprise 02 | Access governance\nStart the included local mock API before executing. HTTP calls are loopback only. Workflow is inactive by default.\nInspect the report and actions in the final nodes. See the project README for tests and limitations.",
+        "height": 220,
+        "width": 430,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Start manual demo": {
+      "main": [
+        [
+          {
+            "node": "Fetch mock source snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily schedule (enable only after setup)": {
+      "main": [
+        [
+          {
+            "node": "Fetch mock source snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch mock source snapshot": {
+      "main": [
+        [
+          {
+            "node": "Validate HR and directory snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate HR and directory snapshot": {
+      "main": [
+        [
+          {
+            "node": "Plan role changes and risks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan role changes and risks": {
+      "main": [
+        [
+          {
+            "node": "Check exact approval and simulate change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check exact approval and simulate change": {
+      "main": [
+        [
+          {
+            "node": "Build access audit and outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build access audit and outbox": {
+      "main": [
+        [
+          {
+            "node": "Persist atomically in local mock API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist atomically in local mock API": {
+      "main": [
+        [
+          {
+            "node": "Attention required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attention required?": {
+      "main": [
+        [
+          {
+            "node": "Review exceptions and queued actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completed without review flags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

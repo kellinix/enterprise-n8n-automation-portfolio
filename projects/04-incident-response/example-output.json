@@ -1,0 +1,286 @@
+{
+  "project": "incident-response",
+  "run_id": "test-incident-response",
+  "expected_revision": 0,
+  "state": {
+    "seen": [
+      {
+        "event_id": "EV001",
+        "fingerprint": "{\"event_id\":\"EV001\",\"service\":\"checkout\",\"environment\":\"prod\",\"symptom\":\"latency\",\"at\":\"2026-12-28T09:30:00Z\",\"impact_pct\":15,\"kind\":\"ALERT\"}"
+      },
+      {
+        "event_id": "EV002",
+        "fingerprint": "{\"event_id\":\"EV002\",\"service\":\"checkout\",\"environment\":\"prod\",\"symptom\":\"latency\",\"at\":\"2026-12-28T09:34:00Z\",\"impact_pct\":45,\"kind\":\"ALERT\"}"
+      },
+      {
+        "event_id": "EV003",
+        "fingerprint": "{\"event_id\":\"EV003\",\"service\":\"warehouse\",\"environment\":\"prod\",\"symptom\":\"queue\",\"at\":\"2026-12-28T09:40:00Z\",\"impact_pct\":12,\"kind\":\"ALERT\"}"
+      },
+      {
+        "event_id": "EV004",
+        "fingerprint": "{\"event_id\":\"EV004\",\"service\":\"analytics\",\"environment\":\"prod\",\"symptom\":\"unknown\",\"at\":\"2026-12-28T09:42:00Z\",\"impact_pct\":3,\"kind\":\"ALERT\"}"
+      },
+      {
+        "event_id": "EV005",
+        "fingerprint": "{\"event_id\":\"EV005\",\"service\":\"checkout\",\"environment\":\"test\",\"symptom\":\"latency\",\"at\":\"2026-12-28T09:50:00Z\",\"impact_pct\":5,\"kind\":\"ALERT\"}"
+      },
+      {
+        "event_id": "EV006",
+        "fingerprint": "{\"event_id\":\"EV006\",\"service\":\"warehouse\",\"environment\":\"prod\",\"symptom\":\"queue\",\"at\":\"2026-12-28T09:55:00Z\",\"impact_pct\":0,\"kind\":\"RECOVERED\"}"
+      }
+    ],
+    "incidents": [
+      {
+        "id": "inc:checkout:prod:latency:EV001",
+        "key": "checkout|prod|latency",
+        "service": "checkout",
+        "environment": "prod",
+        "symptom": "latency",
+        "status": "OPEN",
+        "severity": "P1",
+        "opened_at": "2026-12-28T09:30:00Z",
+        "last_event_at": "2026-12-28T09:34:00Z",
+        "event_count": 2,
+        "max_impact_pct": 45,
+        "response_due_at": "2026-12-28T09:45:00.000Z",
+        "acknowledged_at": "2026-12-28T09:50:00Z"
+      },
+      {
+        "id": "inc:warehouse:prod:queue:EV003",
+        "key": "warehouse|prod|queue",
+        "service": "warehouse",
+        "environment": "prod",
+        "symptom": "queue",
+        "status": "RESOLVED",
+        "severity": "P2",
+        "opened_at": "2026-12-28T09:40:00Z",
+        "last_event_at": "2026-12-28T09:55:00Z",
+        "event_count": 1,
+        "max_impact_pct": 12,
+        "response_due_at": "2026-12-28T10:40:00.000Z",
+        "resolved_at": "2026-12-28T09:55:00Z",
+        "acknowledged_at": "2026-12-28T09:42:00Z"
+      },
+      {
+        "id": "inc:analytics:prod:unknown:EV004",
+        "key": "analytics|prod|unknown",
+        "service": "analytics",
+        "environment": "prod",
+        "symptom": "unknown",
+        "status": "OPEN",
+        "severity": "P3",
+        "opened_at": "2026-12-28T09:42:00Z",
+        "last_event_at": "2026-12-28T09:42:00Z",
+        "event_count": 1,
+        "max_impact_pct": 3,
+        "response_due_at": "2026-12-28T13:42:00.000Z"
+      },
+      {
+        "id": "inc:checkout:test:latency:EV005",
+        "key": "checkout|test|latency",
+        "service": "checkout",
+        "environment": "test",
+        "symptom": "latency",
+        "status": "OPEN",
+        "severity": "P3",
+        "opened_at": "2026-12-28T09:50:00Z",
+        "last_event_at": "2026-12-28T09:50:00Z",
+        "event_count": 1,
+        "max_impact_pct": 5,
+        "response_due_at": "2026-12-28T13:50:00.000Z"
+      }
+    ]
+  },
+  "report": {
+    "provider": "mock",
+    "model_error": null,
+    "metrics": {
+      "received": 7,
+      "accepted": 6,
+      "duplicates": 1,
+      "rejected": 0,
+      "open": 3,
+      "resolved": 1,
+      "p1": 1
+    },
+    "incidents": [
+      {
+        "id": "inc:checkout:prod:latency:EV001",
+        "key": "checkout|prod|latency",
+        "service": "checkout",
+        "environment": "prod",
+        "symptom": "latency",
+        "status": "OPEN",
+        "severity": "P1",
+        "opened_at": "2026-12-28T09:30:00Z",
+        "last_event_at": "2026-12-28T09:34:00Z",
+        "event_count": 2,
+        "max_impact_pct": 45,
+        "response_due_at": "2026-12-28T09:45:00.000Z",
+        "acknowledged_at": "2026-12-28T09:50:00Z",
+        "response_minutes": 20,
+        "resolution_minutes": null
+      },
+      {
+        "id": "inc:warehouse:prod:queue:EV003",
+        "key": "warehouse|prod|queue",
+        "service": "warehouse",
+        "environment": "prod",
+        "symptom": "queue",
+        "status": "RESOLVED",
+        "severity": "P2",
+        "opened_at": "2026-12-28T09:40:00Z",
+        "last_event_at": "2026-12-28T09:55:00Z",
+        "event_count": 1,
+        "max_impact_pct": 12,
+        "response_due_at": "2026-12-28T10:40:00.000Z",
+        "resolved_at": "2026-12-28T09:55:00Z",
+        "acknowledged_at": "2026-12-28T09:42:00Z",
+        "response_minutes": 2,
+        "resolution_minutes": 15
+      },
+      {
+        "id": "inc:analytics:prod:unknown:EV004",
+        "key": "analytics|prod|unknown",
+        "service": "analytics",
+        "environment": "prod",
+        "symptom": "unknown",
+        "status": "OPEN",
+        "severity": "P3",
+        "opened_at": "2026-12-28T09:42:00Z",
+        "last_event_at": "2026-12-28T09:42:00Z",
+        "event_count": 1,
+        "max_impact_pct": 3,
+        "response_due_at": "2026-12-28T13:42:00.000Z",
+        "response_minutes": null,
+        "resolution_minutes": null
+      },
+      {
+        "id": "inc:checkout:test:latency:EV005",
+        "key": "checkout|test|latency",
+        "service": "checkout",
+        "environment": "test",
+        "symptom": "latency",
+        "status": "OPEN",
+        "severity": "P3",
+        "opened_at": "2026-12-28T09:50:00Z",
+        "last_event_at": "2026-12-28T09:50:00Z",
+        "event_count": 1,
+        "max_impact_pct": 5,
+        "response_due_at": "2026-12-28T13:50:00.000Z",
+        "response_minutes": null,
+        "resolution_minutes": null
+      }
+    ],
+    "rejected": [],
+    "recommendations": [
+      {
+        "incident_id": "inc:checkout:prod:latency:EV001",
+        "request_id": "recovery:inc:checkout:prod:latency:EV001:RB01:S2",
+        "runbook_id": "RB01",
+        "step_id": "S2",
+        "quote": "Request controlled traffic shift through the incident commander.",
+        "risk": "sensitive",
+        "status": "AWAITING_APPROVAL"
+      },
+      {
+        "incident_id": "inc:checkout:test:latency:EV005",
+        "request_id": "recovery:inc:checkout:test:latency:EV005:RB01:S1",
+        "runbook_id": "RB01",
+        "step_id": "S1",
+        "quote": "Inspect request latency and upstream dependency health.",
+        "risk": "read_only",
+        "status": "SUGGESTED_READ_ONLY"
+      }
+    ],
+    "manual_triage": [
+      {
+        "incident_id": "inc:analytics:prod:unknown:EV004",
+        "reason": "NO_GROUNDED_RECOMMENDATION"
+      }
+    ],
+    "mode": "SIMULATION_ONLY"
+  },
+  "actions": [
+    {
+      "id": "incident:opened:inc:checkout:prod:latency:EV001",
+      "type": "incident_opened",
+      "payload": {
+        "incident_id": "inc:checkout:prod:latency:EV001",
+        "severity": "P2",
+        "service": "checkout"
+      }
+    },
+    {
+      "id": "incident:severity:inc:checkout:prod:latency:EV001:P1",
+      "type": "incident_escalated",
+      "payload": {
+        "incident_id": "inc:checkout:prod:latency:EV001",
+        "severity": "P1"
+      }
+    },
+    {
+      "id": "incident:opened:inc:warehouse:prod:queue:EV003",
+      "type": "incident_opened",
+      "payload": {
+        "incident_id": "inc:warehouse:prod:queue:EV003",
+        "severity": "P2",
+        "service": "warehouse"
+      }
+    },
+    {
+      "id": "incident:opened:inc:analytics:prod:unknown:EV004",
+      "type": "incident_opened",
+      "payload": {
+        "incident_id": "inc:analytics:prod:unknown:EV004",
+        "severity": "P3",
+        "service": "analytics"
+      }
+    },
+    {
+      "id": "incident:opened:inc:checkout:test:latency:EV005",
+      "type": "incident_opened",
+      "payload": {
+        "incident_id": "inc:checkout:test:latency:EV005",
+        "severity": "P3",
+        "service": "checkout"
+      }
+    },
+    {
+      "id": "incident:resolved:inc:warehouse:prod:queue:EV003",
+      "type": "incident_resolved",
+      "payload": {
+        "incident_id": "inc:warehouse:prod:queue:EV003",
+        "resolved_at": "2026-12-28T09:55:00Z"
+      }
+    },
+    {
+      "id": "incident:sla:inc:checkout:prod:latency:EV001:P1:2026-12-28T09:45:00.000Z",
+      "type": "incident_sla_escalation",
+      "payload": {
+        "incident_id": "inc:checkout:prod:latency:EV001",
+        "severity": "P1",
+        "response_due_at": "2026-12-28T09:45:00.000Z"
+      }
+    },
+    {
+      "id": "recovery:inc:checkout:prod:latency:EV001:RB01:S2:AWAITING_APPROVAL",
+      "type": "recovery_approval_requested",
+      "payload": {
+        "request_id": "recovery:inc:checkout:prod:latency:EV001:RB01:S2",
+        "incident_id": "inc:checkout:prod:latency:EV001",
+        "runbook_id": "RB01",
+        "step_id": "S2"
+      }
+    },
+    {
+      "id": "incident:manual:inc:analytics:prod:unknown:EV004",
+      "type": "manual_triage",
+      "payload": {
+        "incident_id": "inc:analytics:prod:unknown:EV004",
+        "reason": "NO_GROUNDED_RECOMMENDATION"
+      }
+    }
+  ],
+  "branch": "review"
+}

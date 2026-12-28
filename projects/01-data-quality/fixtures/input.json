@@ -1,0 +1,108 @@
+{
+  "now": "2026-12-28T10:00:00Z",
+  "owners": {
+    "default": "Data Operations",
+    "pos": "Retail Operations",
+    "web": "Ecommerce",
+    "ledger": "Finance"
+  },
+  "sources": [
+    {
+      "id": "pos",
+      "format": "csv",
+      "generated_at": "2026-12-28T09:50:00Z",
+      "max_age_hours": 2,
+      "control_count": 4,
+      "control_amount_pence": 8600,
+      "baseline_count": 4,
+      "data": "transaction_id,store_id,event_at,amount_pence,currency\nT001,S01,2026-12-28T09:00:00Z,2400,GBP\nT002,S01,2026-12-28T09:10:00Z,1200,GBP\nT003,S02,2026-12-28T09:20:00Z,-100,GBP\nT004,S02,2026-12-28T09:30:00Z,5000,GBP"
+    },
+    {
+      "id": "web",
+      "format": "json",
+      "generated_at": "2026-12-28T09:55:00Z",
+      "max_age_hours": 2,
+      "columns": [
+        "transaction_id",
+        "store_id",
+        "event_at",
+        "amount_pence",
+        "currency"
+      ],
+      "control_count": 3,
+      "control_amount_pence": 7200,
+      "baseline_count": 3,
+      "data": [
+        {
+          "transaction_id": "T002",
+          "store_id": "WEB",
+          "event_at": "2026-12-28T09:10:00Z",
+          "amount_pence": 1200,
+          "currency": "GBP"
+        },
+        {
+          "transaction_id": "T005",
+          "store_id": "WEB",
+          "event_at": "2026-12-28T09:40:00Z",
+          "amount_pence": 3000,
+          "currency": "GBP"
+        },
+        {
+          "transaction_id": "T006",
+          "store_id": "WEB",
+          "event_at": "2026-12-28T09:41:00Z",
+          "amount_pence": 3000,
+          "currency": "GBP"
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "format": "json",
+      "generated_at": "2026-12-27T09:00:00Z",
+      "max_age_hours": 2,
+      "columns": [
+        "transaction_id",
+        "store_id",
+        "event_at",
+        "amount_pence",
+        "currency",
+        "unexpected"
+      ],
+      "control_count": 4,
+      "control_amount_pence": 3300,
+      "baseline_count": 5,
+      "data": [
+        {
+          "transaction_id": "T007",
+          "store_id": "S03",
+          "event_at": "2026-12-27T08:00:00Z",
+          "amount_pence": 1100,
+          "currency": "GBP",
+          "unexpected": "new field"
+        },
+        {
+          "transaction_id": "T008",
+          "store_id": "S03",
+          "event_at": "2026-12-27T08:01:00Z",
+          "amount_pence": 1100,
+          "currency": "GBP",
+          "unexpected": "new field"
+        },
+        {
+          "transaction_id": "T009",
+          "store_id": "S03",
+          "event_at": "2026-12-27T08:02:00Z",
+          "amount_pence": 1100,
+          "currency": "GBP",
+          "unexpected": "new field"
+        }
+      ]
+    }
+  ],
+  "required_sources": [
+    "pos",
+    "web",
+    "ledger"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "enterprise-n8n-automation-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "build": "node scripts/build-workflows.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "demo": "node scripts/demo.mjs",
+    "serve": "node server/mock-api.mjs"
+  }
+}

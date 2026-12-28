@@ -1,0 +1,268 @@
+{
+  "name": "Enterprise 04 | IT incident response | offline demo",
+  "active": false,
+  "nodes": [
+    {
+      "id": "355bfe5f-b256-4a6d-85e0-3aa9129a1848",
+      "name": "Start manual demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3ba17f84-e773-449d-8cd4-65f734f3d2ed",
+      "name": "Load synthetic fixture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\n  \"project\": \"incident-response\",\n  \"run_id\": \"demo-incident-response\",\n  \"expected_revision\": 0,\n  \"now\": \"2026-12-28T10:00:00Z\",\n  \"input\": {\n    \"now\": \"2026-12-28T10:00:00Z\",\n    \"service_criticality\": {\n      \"checkout\": \"critical\",\n      \"warehouse\": \"standard\",\n      \"analytics\": \"standard\"\n    },\n    \"events\": [\n      {\n        \"event_id\": \"EV001\",\n        \"service\": \"checkout\",\n        \"environment\": \"prod\",\n        \"symptom\": \"latency\",\n        \"at\": \"2026-12-28T09:30:00Z\",\n        \"impact_pct\": 15,\n        \"kind\": \"ALERT\"\n      },\n      {\n        \"event_id\": \"EV002\",\n        \"service\": \"checkout\",\n        \"environment\": \"prod\",\n        \"symptom\": \"latency\",\n        \"at\": \"2026-12-28T09:34:00Z\",\n        \"impact_pct\": 45,\n        \"kind\": \"ALERT\"\n      },\n      {\n        \"event_id\": \"EV002\",\n        \"service\": \"checkout\",\n        \"environment\": \"prod\",\n        \"symptom\": \"latency\",\n        \"at\": \"2026-12-28T09:34:00Z\",\n        \"impact_pct\": 45,\n        \"kind\": \"ALERT\"\n      },\n      {\n        \"event_id\": \"EV003\",\n        \"service\": \"warehouse\",\n        \"environment\": \"prod\",\n        \"symptom\": \"queue\",\n        \"at\": \"2026-12-28T09:40:00Z\",\n        \"impact_pct\": 12,\n        \"kind\": \"ALERT\"\n      },\n      {\n        \"event_id\": \"EV004\",\n        \"service\": \"analytics\",\n        \"environment\": \"prod\",\n        \"symptom\": \"unknown\",\n        \"at\": \"2026-12-28T09:42:00Z\",\n        \"impact_pct\": 3,\n        \"kind\": \"ALERT\"\n      },\n      {\n        \"event_id\": \"EV005\",\n        \"service\": \"checkout\",\n        \"environment\": \"test\",\n        \"symptom\": \"latency\",\n        \"at\": \"2026-12-28T09:50:00Z\",\n        \"impact_pct\": 5,\n        \"kind\": \"ALERT\"\n      },\n      {\n        \"event_id\": \"EV006\",\n        \"service\": \"warehouse\",\n        \"environment\": \"prod\",\n        \"symptom\": \"queue\",\n        \"at\": \"2026-12-28T09:55:00Z\",\n        \"impact_pct\": 0,\n        \"kind\": \"RECOVERED\"\n      }\n    ],\n    \"runbooks\": [\n      {\n        \"id\": \"RB01\",\n        \"tags\": [\n          \"checkout\",\n          \"latency\"\n        ],\n        \"steps\": [\n          {\n            \"id\": \"S1\",\n            \"risk\": \"read_only\",\n            \"text\": \"Inspect request latency and upstream dependency health.\"\n          },\n          {\n            \"id\": \"S2\",\n            \"risk\": \"sensitive\",\n            \"text\": \"Request controlled traffic shift through the incident commander.\"\n          }\n        ]\n      },\n      {\n        \"id\": \"RB02\",\n        \"tags\": [\n          \"warehouse\",\n          \"queue\"\n        ],\n        \"steps\": [\n          {\n            \"id\": \"S1\",\n            \"risk\": \"read_only\",\n            \"text\": \"Inspect queue backlog and worker health.\"\n          }\n        ]\n      }\n    ],\n    \"actors\": {\n      \"IC01\": \"incident_commander\",\n      \"OBSERVER\": \"viewer\"\n    },\n    \"approvals\": [],\n    \"mock_model_candidates\": [\n      {\n        \"incident_id\": \"inc:checkout:prod:latency:EV001\",\n        \"runbook_id\": \"RB01\",\n        \"step_id\": \"S2\",\n        \"quote\": \"Request controlled traffic shift through the incident commander.\"\n      },\n      {\n        \"incident_id\": \"inc:analytics:prod:unknown:EV004\",\n        \"runbook_id\": \"RB99\",\n        \"step_id\": \"S1\",\n        \"quote\": \"Invented action.\"\n      },\n      {\n        \"incident_id\": \"inc:checkout:test:latency:EV005\",\n        \"runbook_id\": \"RB01\",\n        \"step_id\": \"S1\",\n        \"quote\": \"Inspect request latency and upstream dependency health.\"\n      }\n    ],\n    \"acknowledgements\": [\n      {\n        \"incident_id\": \"inc:checkout:prod:latency:EV001\",\n        \"actor\": \"IC01\",\n        \"at\": \"2026-12-28T09:50:00Z\"\n      },\n      {\n        \"incident_id\": \"inc:warehouse:prod:queue:EV003\",\n        \"actor\": \"IC01\",\n        \"at\": \"2026-12-28T09:42:00Z\"\n      }\n    ]\n  },\n  \"state\": {}\n}}];"
+      }
+    },
+    {
+      "id": "d47362fe-edeb-4408-8e9f-31df5a141615",
+      "name": "Validate events and deduplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nstart();\nconst i=j.input,w=j.work;\nensure(Array.isArray(i.events)&&i.events.length<=1000&&Array.isArray(i.runbooks)&&Array.isArray(i.approvals),'Invalid incident input');\nensure(i.service_criticality&&typeof i.service_criticality==='object','Missing service map');\nconst seen=new Map((j.state.seen||[]).map(e=>[e.event_id,e.fingerprint]));\nw.events=[];w.duplicates=0;w.rejected=[];\nfor(const r of i.events){\n if(!r||![r.event_id,r.service,r.environment,r.symptom].every(safeKey)||!iso(r.at)||Date.parse(r.at)>Date.parse(j.now)||hours(j.now,r.at)>24||!Number.isFinite(r.impact_pct)||r.impact_pct<0||r.impact_pct>100||!['ALERT','RECOVERED'].includes(r.kind)||!Object.hasOwn(i.service_criticality,r.service)||!['critical','standard'].includes(i.service_criticality[r.service])){\n  w.rejected.push({event_id:r?.event_id??null,reason:'INVALID_OR_OUT_OF_WINDOW'});continue;\n }\n const e={event_id:r.event_id,service:r.service,environment:r.environment,symptom:r.symptom,at:r.at,impact_pct:r.impact_pct,kind:r.kind};\n const fp=JSON.stringify(e);\n if(seen.has(e.event_id)){if(seen.get(e.event_id)===fp)w.duplicates++;else w.rejected.push({event_id:e.event_id,reason:'ID_COLLISION'});continue;}\n seen.set(e.event_id,fp);w.events.push(e);\n}\nw.events.sort((a,b)=>a.at.localeCompare(b.at)||a.event_id.localeCompare(b.event_id));\nj.state.seen=[...seen].map(([event_id,fingerprint])=>({event_id,fingerprint}));\nconst rbids=new Set();\nfor(const r of i.runbooks){\n ensure(safeKey(r.id)&&!rbids.has(r.id)&&Array.isArray(r.tags)&&r.tags.every(safeKey)&&Array.isArray(r.steps),'Invalid runbook');\n rbids.add(r.id);\n const stepids=new Set();\n for(const s of r.steps){ensure(safeKey(s.id)&&!stepids.has(s.id)&&typeof s.text==='string'&&s.text.length<=500&&['read_only','sensitive'].includes(s.risk),'Invalid runbook step');stepids.add(s.id);}\n}\nreturn result();\n"
+      }
+    },
+    {
+      "id": "bb77f539-c9be-47dd-8281-542c0c7186b7",
+      "name": "Correlate incidents and retrieve runbooks",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work,i=j.input;\nconst incidents=JSON.parse(JSON.stringify(j.state.incidents||[]));\nconst key=e=>[e.service,e.environment,e.symptom].join('|');\nconst rank={P1:1,P2:2,P3:3};\nconst severity=e=>i.service_criticality[e.service]==='critical'&&e.impact_pct>=25?'P1':e.impact_pct>=10?'P2':'P3';\nconst SLA={P1:0.25,P2:1,P3:4};\nw.touched=[];w.retrieval=[];\nfor(const e of w.events){\n const candidate=incidents.filter(x=>x.key===key(e)&&x.status==='OPEN').sort((a,b)=>b.last_event_at.localeCompare(a.last_event_at))[0];\n if(e.kind==='RECOVERED'){\n  if(candidate&&Date.parse(e.at)>=Date.parse(candidate.last_event_at)){\n   candidate.status='RESOLVED';candidate.resolved_at=e.at;candidate.last_event_at=e.at;\n   addAction('incident:resolved:'+candidate.id,'incident_resolved',{incident_id:candidate.id,resolved_at:e.at});\n  }else w.rejected.push({event_id:e.event_id,reason:'UNMATCHED_RECOVERY'});\n  continue;\n }\n let inc=candidate&&Math.abs(hours(e.at,candidate.last_event_at))<=0.25?candidate:null;\n const s=severity(e);\n if(!inc){\n  inc={id:'inc:'+e.service+':'+e.environment+':'+e.symptom+':'+e.event_id,key:key(e),service:e.service,environment:e.environment,symptom:e.symptom,status:'OPEN',severity:s,opened_at:e.at,last_event_at:e.at,event_count:0,max_impact_pct:0};\n  incidents.push(inc);addAction('incident:opened:'+inc.id,'incident_opened',{incident_id:inc.id,severity:s,service:e.service});\n }\n inc.event_count++;inc.max_impact_pct=Math.max(inc.max_impact_pct,e.impact_pct);\n if(Date.parse(e.at)>Date.parse(inc.last_event_at))inc.last_event_at=e.at;\n if(Date.parse(e.at)<Date.parse(inc.opened_at))inc.opened_at=e.at;\n if(rank[s]<rank[inc.severity]){inc.severity=s;addAction('incident:severity:'+inc.id+':'+s,'incident_escalated',{incident_id:inc.id,severity:s});}\n inc.response_due_at=new Date(Date.parse(inc.opened_at)+SLA[inc.severity]*3600000).toISOString();\n if(!w.touched.includes(inc.id))w.touched.push(inc.id);\n}\nfor(const a of i.acknowledgements||[]){\n const inc=incidents.find(x=>x.id===a?.incident_id);\n if(!inc||!safeKey(a.actor)||!Object.hasOwn(i.actors||{},a.actor)||!['incident_commander','responder'].includes(i.actors[a.actor])||!iso(a.at)||Date.parse(a.at)<Date.parse(inc.opened_at)||Date.parse(a.at)>Date.parse(j.now)||(inc.resolved_at&&Date.parse(a.at)>Date.parse(inc.resolved_at)))continue;\n if(!inc.acknowledged_at||Date.parse(a.at)<Date.parse(inc.acknowledged_at))inc.acknowledged_at=a.at;\n}\nfor(const inc of incidents.filter(x=>x.status==='OPEN')){\n const ranked=i.runbooks.map(r=>({r,score:r.tags.reduce((n,t)=>n+(t===inc.service?2:t===inc.symptom?3:t===inc.environment?1:0),0)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.r.id.localeCompare(b.r.id)).slice(0,2).map(x=>x.r);\n w.retrieval.push({incident_id:inc.id,service:inc.service,symptom:inc.symptom,severity:inc.severity,runbooks:ranked});\n if(Date.parse(j.now)>=Date.parse(inc.response_due_at)&&(!inc.acknowledged_at||Date.parse(inc.acknowledged_at)>Date.parse(inc.response_due_at)))addAction('incident:sla:'+inc.id+':'+inc.severity+':'+inc.response_due_at,'incident_sla_escalation',{incident_id:inc.id,severity:inc.severity,response_due_at:inc.response_due_at});\n}\nj.state.incidents=incidents;\nw.model_request={project:'incident-response',incidents:w.retrieval};\nreturn result();\n"
+      }
+    },
+    {
+      "id": "a4732da5-4f6b-4e6b-8551-06524cc25b64",
+      "name": "Mock structured model proposal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const j=$input.first().json;\nj.model={provider:'mock',candidates:j.input.mock_model_candidates||[]};\nreturn [{json:j}];"
+      }
+    },
+    {
+      "id": "bd69ec98-1ba0-410c-8b88-d1c5f85e2585",
+      "name": "Verify recommendation and approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\n// Recommendations must refer to an exact retrieved, approved runbook step.\n// No incident action executes real infrastructure commands.\nconst w=j.work,i=j.input;w.recommendations=[];w.manual=[];\nconst model=Array.isArray(j.model?.candidates)?j.model.candidates:[];\nfor(const request of w.retrieval){\n const selected=model.filter(x=>x?.incident_id===request.incident_id);\n const c=selected.length===1?selected[0]:null;\n const rb=c?request.runbooks.find(r=>r.id===c.runbook_id):null;\n const step=rb?.steps.find(s=>s.id===c.step_id);\n if(!step||c.quote!==step.text){\n  w.manual.push({incident_id:request.incident_id,reason:'NO_GROUNDED_RECOMMENDATION'});\n  addAction('incident:manual:'+request.incident_id,'manual_triage',{incident_id:request.incident_id,reason:'NO_GROUNDED_RECOMMENDATION'});\n  continue;\n }\n const request_id=['recovery',request.incident_id,rb.id,step.id].join(':');\n const rec={incident_id:request.incident_id,request_id,runbook_id:rb.id,step_id:step.id,quote:step.text,risk:step.risk};\n if(step.risk==='read_only'){\n  w.recommendations.push({...rec,status:'SUGGESTED_READ_ONLY'});continue;\n }\n const inc=j.state.incidents.find(x=>x.id===request.incident_id);\n const valid=i.approvals.filter(a=>a?.request_id===request_id&&safeKey(a.actor)&&Object.hasOwn(i.actors||{},a.actor)&&i.actors[a.actor]==='incident_commander'&&iso(a.at)&&iso(a.expires_at)&&Date.parse(a.at)>=Date.parse(inc.opened_at)&&Date.parse(a.at)<=Date.parse(j.now)&&Date.parse(a.expires_at)>Date.parse(j.now)&&Date.parse(a.expires_at)>Date.parse(a.at));\n const approved=valid.some(a=>a.decision==='APPROVE')&&!valid.some(a=>a.decision==='DECLINE');\n const status=approved?'SIMULATED_APPROVED':'AWAITING_APPROVAL';\n w.recommendations.push({...rec,status});\n addAction(request_id+':'+status,approved?'simulate_recovery_task':'recovery_approval_requested',{request_id,incident_id:request.incident_id,runbook_id:rb.id,step_id:step.id});\n}\nreturn result();\n"
+      }
+    },
+    {
+      "id": "ab0da401-6275-4071-8b93-6f5b63a9cc9d",
+      "name": "Build incident report and outbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work,inc=j.state.incidents;\nreturn finish({provider:j.model?.provider||'unavailable',model_error:j.model?.error||null,metrics:{received:j.input.events.length,accepted:w.events.length,duplicates:w.duplicates,rejected:w.rejected.length,open:inc.filter(x=>x.status==='OPEN').length,resolved:inc.filter(x=>x.status==='RESOLVED').length,p1:inc.filter(x=>x.status==='OPEN'&&x.severity==='P1').length},incidents:inc.map(x=>({...x,response_minutes:x.acknowledged_at?hours(x.acknowledged_at,x.opened_at)*60:null,resolution_minutes:x.resolved_at?hours(x.resolved_at,x.opened_at)*60:null})),rejected:w.rejected,recommendations:w.recommendations,manual_triage:w.manual,mode:'SIMULATION_ONLY'});\n"
+      }
+    },
+    {
+      "id": "1ae1f79b-f494-45f1-8065-bb8b68536133",
+      "name": "Attention required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5988f53-3c54-475b-8fa8-ab175c4d61cc",
+              "leftValue": "={{ $json.report.metrics.rejected > 0 || $json.report.metrics.p1 > 0 || $json.report.manual_triage.length > 0 || $json.report.recommendations.some(r => r.status === \"AWAITING_APPROVAL\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "8a6e1517-abb7-4a45-8d31-b6aca364efbf",
+      "name": "Review exceptions and queued actions",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "28b264c8-0b73-4b50-8e2e-43ff0ab9f5f4",
+      "name": "Completed without review flags",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "2e504a75-c2e0-4ec7-8616-fedf1d4ca527",
+      "name": "README | local demo only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "parameters": {
+        "content": "## Enterprise 04 | IT incident response\nRun manually with embedded fictional data. No network calls or credentials.\nInspect the report and actions in the final nodes. See the project README for tests and limitations.",
+        "height": 220,
+        "width": 430,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Start manual demo": {
+      "main": [
+        [
+          {
+            "node": "Load synthetic fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load synthetic fixture": {
+      "main": [
+        [
+          {
+            "node": "Validate events and deduplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate events and deduplicate": {
+      "main": [
+        [
+          {
+            "node": "Correlate incidents and retrieve runbooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correlate incidents and retrieve runbooks": {
+      "main": [
+        [
+          {
+            "node": "Mock structured model proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock structured model proposal": {
+      "main": [
+        [
+          {
+            "node": "Verify recommendation and approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify recommendation and approval": {
+      "main": [
+        [
+          {
+            "node": "Build incident report and outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build incident report and outbox": {
+      "main": [
+        [
+          {
+            "node": "Attention required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attention required?": {
+      "main": [
+        [
+          {
+            "node": "Review exceptions and queued actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completed without review flags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

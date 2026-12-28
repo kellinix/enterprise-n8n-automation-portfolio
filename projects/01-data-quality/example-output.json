@@ -1,0 +1,220 @@
+{
+  "project": "data-quality",
+  "run_id": "test-data-quality",
+  "expected_revision": 0,
+  "state": {
+    "last_summary": {
+      "at": "2026-12-28T10:00:00Z",
+      "status": "BLOCKED",
+      "metrics": {
+        "received": 10,
+        "accepted": 4,
+        "quarantined": 6,
+        "rejected_sources": 0,
+        "accepted_pence": 13400
+      }
+    }
+  },
+  "report": {
+    "status": "BLOCKED",
+    "metrics": {
+      "received": 10,
+      "accepted": 4,
+      "quarantined": 6,
+      "rejected_sources": 0,
+      "accepted_pence": 13400
+    },
+    "findings": [
+      {
+        "source": "ledger",
+        "code": "SCHEMA_DRIFT",
+        "severity": "critical",
+        "detail": {
+          "missing": [],
+          "extra": [
+            "unexpected"
+          ]
+        }
+      },
+      {
+        "source": "ledger",
+        "code": "STALE_SOURCE",
+        "severity": "critical"
+      },
+      {
+        "source": "ledger",
+        "code": "COUNT_CONTROL_MISMATCH",
+        "severity": "critical",
+        "detail": {
+          "expected": 4,
+          "actual": 3
+        }
+      },
+      {
+        "source": "ledger",
+        "code": "VOLUME_ANOMALY",
+        "severity": "high",
+        "detail": {
+          "baseline": 5,
+          "actual": 3
+        }
+      },
+      {
+        "source": "all",
+        "code": "QUARANTINED_ROWS",
+        "severity": "critical",
+        "detail": 6
+      }
+    ],
+    "quarantine": [
+      {
+        "source": "pos",
+        "index": 2,
+        "reasons": [
+          "INVALID_AMOUNT"
+        ],
+        "row": {
+          "transaction_id": "T003",
+          "store_id": "S02",
+          "event_at": "2026-12-28T09:20:00Z",
+          "amount_pence": "-100",
+          "currency": "GBP"
+        }
+      },
+      {
+        "source": "ledger",
+        "index": 0,
+        "reasons": [
+          "SCHEMA_DRIFT",
+          "STALE_SOURCE",
+          "UNEXPECTED_FIELD"
+        ],
+        "row": {
+          "transaction_id": "T007",
+          "store_id": "S03",
+          "event_at": "2026-12-27T08:00:00Z",
+          "amount_pence": 1100,
+          "currency": "GBP",
+          "unexpected": "new field"
+        }
+      },
+      {
+        "source": "ledger",
+        "index": 1,
+        "reasons": [
+          "SCHEMA_DRIFT",
+          "STALE_SOURCE",
+          "UNEXPECTED_FIELD"
+        ],
+        "row": {
+          "transaction_id": "T008",
+          "store_id": "S03",
+          "event_at": "2026-12-27T08:01:00Z",
+          "amount_pence": 1100,
+          "currency": "GBP",
+          "unexpected": "new field"
+        }
+      },
+      {
+        "source": "ledger",
+        "index": 2,
+        "reasons": [
+          "SCHEMA_DRIFT",
+          "STALE_SOURCE",
+          "UNEXPECTED_FIELD"
+        ],
+        "row": {
+          "transaction_id": "T009",
+          "store_id": "S03",
+          "event_at": "2026-12-27T08:02:00Z",
+          "amount_pence": 1100,
+          "currency": "GBP",
+          "unexpected": "new field"
+        }
+      },
+      {
+        "source": "pos",
+        "index": 1,
+        "reasons": [
+          "DUPLICATE_KEY"
+        ],
+        "row": {
+          "transaction_id": "T002",
+          "store_id": "S01",
+          "event_at": "2026-12-28T09:10:00Z",
+          "amount_pence": 1200,
+          "currency": "GBP"
+        }
+      },
+      {
+        "source": "web",
+        "index": 0,
+        "reasons": [
+          "DUPLICATE_KEY"
+        ],
+        "row": {
+          "transaction_id": "T002",
+          "store_id": "WEB",
+          "event_at": "2026-12-28T09:10:00Z",
+          "amount_pence": 1200,
+          "currency": "GBP"
+        }
+      }
+    ],
+    "publishable": [],
+    "owner_actions": 5
+  },
+  "actions": [
+    {
+      "id": "dq:2026-12-28:ledger:SCHEMA_DRIFT",
+      "type": "quality_alert",
+      "payload": {
+        "owner": "Finance",
+        "code": "SCHEMA_DRIFT",
+        "source": "ledger",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "dq:2026-12-28:ledger:STALE_SOURCE",
+      "type": "quality_alert",
+      "payload": {
+        "owner": "Finance",
+        "code": "STALE_SOURCE",
+        "source": "ledger",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "dq:2026-12-28:ledger:COUNT_CONTROL_MISMATCH",
+      "type": "quality_alert",
+      "payload": {
+        "owner": "Finance",
+        "code": "COUNT_CONTROL_MISMATCH",
+        "source": "ledger",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "dq:2026-12-28:ledger:VOLUME_ANOMALY",
+      "type": "quality_alert",
+      "payload": {
+        "owner": "Finance",
+        "code": "VOLUME_ANOMALY",
+        "source": "ledger",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "dq:2026-12-28:all:QUARANTINED_ROWS",
+      "type": "quality_alert",
+      "payload": {
+        "owner": "Data Operations",
+        "code": "QUARANTINED_ROWS",
+        "source": "all",
+        "severity": "critical"
+      }
+    }
+  ],
+  "branch": "review"
+}

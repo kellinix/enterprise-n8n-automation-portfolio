@@ -1,0 +1,10 @@
+{"now":"2026-12-28T10:00:00Z","policy_version":"v1","policy":{"retail":["pos.read"],"finance":["ledger.read"],"finance_admin":["ledger.admin","ledger.read"]},"privileged":["ledger.admin"],"actors":{"M01":"manager","M02":"manager","SEC01":"security","SEC02":"security"},
+"hr":[{"person_id":"E01","revision":"r1","status":"ACTIVE","role":"retail","manager":"M01","changed_at":"2026-12-28T08:00:00Z"},{"person_id":"E02","revision":"r2","status":"ACTIVE","role":"finance","manager":"M02","changed_at":"2026-12-28T07:00:00Z"},{"person_id":"E03","revision":"r3","status":"LEFT","role":"retail","manager":"M01","changed_at":"2026-12-27T09:00:00Z"},{"person_id":"E04","revision":"r4","status":"ACTIVE","role":"finance_admin","manager":"M02","changed_at":"2026-12-28T08:00:00Z"},{"person_id":"E05","revision":"r5","status":"ACTIVE","role":"retail","manager":"M01","changed_at":"2026-12-28T08:00:00Z"}],
+"directory":[{"person_id":"E02","enabled":true,"roles":["pos.read"]},{"person_id":"E03","enabled":true,"roles":["pos.read"]},{"person_id":"E04","enabled":true,"roles":["ledger.read"]},{"person_id":"E05","enabled":true,"roles":["pos.read"]},{"person_id":"E99","enabled":true,"roles":["pos.read"]}],
+"approvals":[
+{"request_id":"access:E01:r1:v1:0:0::1:pos.read","actor":"M01","decision":"APPROVE","at":"2026-12-28T09:00:00Z","expires_at":"2026-12-29T09:00:00Z"},
+{"request_id":"access:E02:r2:v1:1:1:pos.read:1:ledger.read","actor":"M02","decision":"APPROVE","at":"2026-12-28T09:00:00Z","expires_at":"2026-12-29T09:00:00Z"},
+{"request_id":"access:E03:r3:v1:1:1:pos.read:0:","actor":"SEC01","decision":"APPROVE","at":"2026-12-27T10:00:00Z","expires_at":"2026-12-27T11:00:00Z"},
+{"request_id":"access:E04:r4:v1:1:1:ledger.read:1:ledger.admin,ledger.read","actor":"M02","decision":"APPROVE","at":"2026-12-28T09:00:00Z","expires_at":"2026-12-29T09:00:00Z"},
+{"request_id":"access:E04:r4:v1:1:1:ledger.read:1:ledger.admin,ledger.read","actor":"SEC01","decision":"APPROVE","at":"2026-12-28T09:01:00Z","expires_at":"2026-12-29T09:00:00Z"}
+]}

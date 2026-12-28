@@ -1,0 +1,268 @@
+{
+  "name": "Enterprise 03 | Contract intelligence | offline demo",
+  "active": false,
+  "nodes": [
+    {
+      "id": "215d3b1a-22cc-46fd-84c6-a98bb4a78107",
+      "name": "Start manual demo",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bd610018-1bac-4aa4-8176-c02e1da2ea84",
+      "name": "Load synthetic fixture",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "return [{json: {\n  \"project\": \"contract-intelligence\",\n  \"run_id\": \"demo-contract-intelligence\",\n  \"expected_revision\": 0,\n  \"now\": \"2026-12-28T10:00:00Z\",\n  \"input\": {\n    \"now\": \"2026-12-28T10:00:00Z\",\n    \"documents\": [\n      {\n        \"id\": \"C001\",\n        \"revision\": \"v1\",\n        \"source\": \"mock-drive/C001.pdf\",\n        \"received_at\": \"2026-12-27T12:00:00Z\",\n        \"pages\": [\n          {\n            \"number\": 1,\n            \"text\": \"SYNTHETIC SUPPLIER AGREEMENT\\nSupplier: Northbridge Hosting\\nEnd date: 2027-02-01\\nNotice days: 30\\nAnnual fee pence: 240000\\nCurrency: GBP\"\n          },\n          {\n            \"number\": 2,\n            \"text\": \"SYNTHETIC SERVICE SCHEDULE\\nObligation: Send monthly uptime report\"\n          }\n        ]\n      },\n      {\n        \"id\": \"C002\",\n        \"revision\": \"v1\",\n        \"source\": \"mock-drive/C002.pdf\",\n        \"received_at\": \"2026-12-27T12:00:00Z\",\n        \"pages\": [\n          {\n            \"number\": 1,\n            \"text\": \"SYNTHETIC SUPPLIER AGREEMENT\\nSupplier: Oakfield Facilities\\nEnd date: 2027-06-30\\nNotice days: 60\\nAnnual fee pence: 1080000\\nCurrency: GBP\"\n          },\n          {\n            \"number\": 2,\n            \"text\": \"SYNTHETIC SERVICE SCHEDULE\\nObligation: Complete quarterly safety review\\nNotice days: 90\"\n          }\n        ]\n      },\n      {\n        \"id\": \"C003\",\n        \"revision\": \"v1\",\n        \"source\": \"mock-drive/C003.pdf\",\n        \"received_at\": \"2026-12-27T12:00:00Z\",\n        \"pages\": [\n          {\n            \"number\": 1,\n            \"text\": \"SYNTHETIC SUPPLIER AGREEMENT\\nSupplier: Cedar Logistics\\nEnd date: 2027-03-01\\nNotice days: 30\\nAnnual fee pence: 1800000\\nCurrency: GBP\"\n          },\n          {\n            \"number\": 2,\n            \"text\": \"SYNTHETIC SERVICE SCHEDULE\\nObligation: Provide monthly delivery summary\"\n          }\n        ]\n      },\n      {\n        \"id\": \"C004\",\n        \"revision\": \"v1\",\n        \"source\": \"mock-drive/C004.pdf\",\n        \"received_at\": \"2026-12-27T12:00:00Z\",\n        \"pages\": [\n          {\n            \"number\": 1,\n            \"text\": \"SYNTHETIC SUPPLIER AGREEMENT\\nSupplier: Elmfield Media\\nEnd date: 2027-01-15\\nNotice days: 30\\nAnnual fee pence: 500000\\nCurrency: GBP\"\n          },\n          {\n            \"number\": 2,\n            \"text\": \"SYNTHETIC SERVICE SCHEDULE\\nObligation: Submit monthly content report\"\n          }\n        ]\n      }\n    ],\n    \"mock_model_candidates\": [\n      {\n        \"id\": \"C001\",\n        \"revision\": \"v1\",\n        \"fields\": {\n          \"supplier\": {\n            \"value\": \"Northbridge Hosting\",\n            \"page\": 1,\n            \"quote\": \"Supplier: Northbridge Hosting\"\n          },\n          \"end_date\": {\n            \"value\": \"2027-02-01\",\n            \"page\": 1,\n            \"quote\": \"End date: 2027-02-01\"\n          },\n          \"notice_days\": {\n            \"value\": 30,\n            \"page\": 1,\n            \"quote\": \"Notice days: 30\"\n          },\n          \"annual_fee_pence\": {\n            \"value\": 240000,\n            \"page\": 1,\n            \"quote\": \"Annual fee pence: 240000\"\n          },\n          \"currency\": {\n            \"value\": \"GBP\",\n            \"page\": 1,\n            \"quote\": \"Currency: GBP\"\n          },\n          \"obligation\": {\n            \"value\": \"Send monthly uptime report\",\n            \"page\": 2,\n            \"quote\": \"Obligation: Send monthly uptime report\"\n          }\n        }\n      },\n      {\n        \"id\": \"C002\",\n        \"revision\": \"v1\",\n        \"fields\": {\n          \"supplier\": {\n            \"value\": \"Oakfield Facilities\",\n            \"page\": 1,\n            \"quote\": \"Supplier: Oakfield Facilities\"\n          },\n          \"end_date\": {\n            \"value\": \"2027-06-30\",\n            \"page\": 1,\n            \"quote\": \"End date: 2027-06-30\"\n          },\n          \"notice_days\": {\n            \"value\": 60,\n            \"page\": 1,\n            \"quote\": \"Notice days: 60\"\n          },\n          \"annual_fee_pence\": {\n            \"value\": 1080000,\n            \"page\": 1,\n            \"quote\": \"Annual fee pence: 1080000\"\n          },\n          \"currency\": {\n            \"value\": \"GBP\",\n            \"page\": 1,\n            \"quote\": \"Currency: GBP\"\n          },\n          \"obligation\": {\n            \"value\": \"Complete quarterly safety review\",\n            \"page\": 2,\n            \"quote\": \"Obligation: Complete quarterly safety review\"\n          }\n        }\n      },\n      {\n        \"id\": \"C003\",\n        \"revision\": \"v1\",\n        \"fields\": {\n          \"supplier\": {\n            \"value\": \"Cedar Logistics\",\n            \"page\": 1,\n            \"quote\": \"Supplier: Cedar Logistics\"\n          },\n          \"end_date\": {\n            \"value\": \"2027-03-01\",\n            \"page\": 1,\n            \"quote\": \"End date: 2027-03-01\"\n          },\n          \"notice_days\": {\n            \"value\": 30,\n            \"page\": 1,\n            \"quote\": \"Notice days: 30\"\n          },\n          \"annual_fee_pence\": {\n            \"value\": 1900000,\n            \"page\": 1,\n            \"quote\": \"Annual fee pence: 1900000\"\n          },\n          \"currency\": {\n            \"value\": \"GBP\",\n            \"page\": 1,\n            \"quote\": \"Currency: GBP\"\n          },\n          \"obligation\": {\n            \"value\": \"Provide monthly delivery summary\",\n            \"page\": 2,\n            \"quote\": \"Obligation: Provide monthly delivery summary\"\n          }\n        }\n      },\n      {\n        \"id\": \"C004\",\n        \"revision\": \"v1\",\n        \"fields\": {\n          \"supplier\": {\n            \"value\": \"Elmfield Media\",\n            \"page\": 1,\n            \"quote\": \"Supplier: Elmfield Media\"\n          },\n          \"end_date\": {\n            \"value\": \"2027-01-15\",\n            \"page\": 1,\n            \"quote\": \"End date: 2027-01-15\"\n          },\n          \"notice_days\": {\n            \"value\": 30,\n            \"page\": 1,\n            \"quote\": \"Notice days: 30\"\n          },\n          \"annual_fee_pence\": {\n            \"value\": 500000,\n            \"page\": 1,\n            \"quote\": \"Annual fee pence: 500000\"\n          },\n          \"currency\": {\n            \"value\": \"GBP\",\n            \"page\": 1,\n            \"quote\": \"Currency: GBP\"\n          },\n          \"obligation\": {\n            \"value\": \"Submit monthly content report\",\n            \"page\": 2,\n            \"quote\": \"Obligation: Submit monthly content report\"\n          }\n        }\n      }\n    ]\n  },\n  \"state\": {}\n}}];"
+      }
+    },
+    {
+      "id": "7b0459ce-e225-4085-8e1a-dc056084558b",
+      "name": "Prepare contract pages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nstart();\nconst docs=j.input.documents;\nensure(Array.isArray(docs)&&docs.length<=20,'Expected up to 20 extracted documents');\nconst ids=new Set();\nfor(const d of docs){\n ensure(safeKey(d.id)&&!ids.has(d.id)&&safeKey(d.revision)&&iso(d.received_at)&&typeof d.source==='string','Invalid document identity');ids.add(d.id);\n ensure(Date.parse(d.received_at)<=Date.parse(j.now),'Future document received date');\n ensure(Array.isArray(d.pages)&&d.pages.length>0&&d.pages.length<=30&&d.pages.every((x,i)=>x.number===i+1&&typeof x.text==='string'&&x.text.length<=20000),'Invalid page text');\n}\nj.work.model_request={project:'contract-intelligence',documents:docs.map(({id,revision,pages})=>({id,revision,pages})),fields:['supplier','end_date','notice_days','annual_fee_pence','currency','obligation']};\nreturn result();\n"
+      }
+    },
+    {
+      "id": "0a2960b7-c2ee-4dc2-80a7-83dd62c64838",
+      "name": "Mock structured model proposal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const j=$input.first().json;\nj.model={provider:'mock',candidates:j.input.mock_model_candidates||[]};\nreturn [{json:j}];"
+      }
+    },
+    {
+      "id": "ad2e1fe2-2c4c-4e5d-87de-1783a3b1fad6",
+      "name": "Verify model evidence",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\n// Evidence must be an exact explicit label line on the stated page.\n// Contradictory lines, omissions, fabricated quotes and incorrect types block.\nconst w=j.work;w.verified=[];w.review=[];\nconst candidates=Array.isArray(j.model?.candidates)?j.model.candidates:[];\nconst specs={supplier:['Supplier',v=>typeof v==='string'&&v.length>0&&v.length<=100],end_date:['End date',date],notice_days:['Notice days',v=>Number.isInteger(v)&&v>=0&&v<=365],annual_fee_pence:['Annual fee pence',v=>Number.isSafeInteger(v)&&v>=0&&v<=100000000000],currency:['Currency',v=>v==='GBP'],obligation:['Obligation',v=>typeof v==='string'&&v.length>0&&v.length<=300]};\nfor(const d of j.input.documents){\n const problems=[], matches=candidates.filter(c=>c?.id===d.id&&c?.revision===d.revision);\n if(matches.length!==1){w.review.push({id:d.id,revision:d.revision,received_at:d.received_at,reasons:['NO_UNIQUE_MODEL_RESULT']});continue;}\n const c=matches[0], values={},evidence={};\n for(const [field,[label,valid]] of Object.entries(specs)){\n  const f=c.fields?.[field], all=d.pages.flatMap(p=>p.text.split(/\\r?\\n/).map(line=>({page:p.number,line:line.trim()}))).filter(x=>x.line.startsWith(label+': '));\n  if(!f||!valid(f.value)||!Number.isInteger(f.page)||typeof f.quote!=='string'){problems.push(field+':MISSING_OR_INVALID');continue;}\n  const expect=label+': '+String(f.value);\n  if(!all.some(x=>x.page===f.page&&x.line===f.quote&&x.line===expect)){problems.push(field+':EVIDENCE_MISMATCH');continue;}\n  if(unique(all.map(x=>x.line)).length!==1){problems.push(field+':CONFLICTING_LINES');continue;}\n  values[field]=f.value;evidence[field]={page:f.page,quote:f.quote};\n }\n if(problems.length){w.review.push({id:d.id,revision:d.revision,received_at:d.received_at,reasons:problems});continue;}\n const notice=new Date(Date.parse(values.end_date+'T00:00:00Z')-values.notice_days*86400000).toISOString().slice(0,10);\n w.verified.push({id:d.id,revision:d.revision,received_at:d.received_at,source:d.source,...values,notice_deadline:notice,evidence,verification:'EVIDENCE_MATCHED_NOT_LEGAL_APPROVAL'});\n}\nreturn result();\n"
+      }
+    },
+    {
+      "id": "22b1475f-b044-4017-8986-03a2c633a0d5",
+      "name": "Schedule renewals and route review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work;\nconst register=new Map((j.state.register||[]).map(r=>[r.id,r]));\nconst queued=new Map((j.state.review||[]).map(r=>[r.id,r]));\nfor(const r of w.review){\n const old=register.get(r.id);\n const existing=queued.get(r.id);\n if(existing&&Date.parse(r.received_at)<Date.parse(existing.received_at))continue;\n if(old&&Date.parse(r.received_at)<Date.parse(old.received_at))continue;\n queued.set(r.id,r);\n}\nfor(const r of w.verified){\n const old=register.get(r.id),pending=queued.get(r.id);\n if(pending&&Date.parse(r.received_at)<Date.parse(pending.received_at)){w.review.push({id:r.id,revision:r.revision,received_at:r.received_at,reasons:['STALE_REVISION']});continue;}\n if(old&&(Date.parse(r.received_at)<Date.parse(old.received_at)||(r.received_at===old.received_at&&r.revision!==old.revision))){w.review.push({id:r.id,revision:r.revision,received_at:r.received_at,reasons:['STALE_OR_COLLIDING_REVISION']});continue;}\n if(old&&r.revision===old.revision&&(r.received_at!==old.received_at||JSON.stringify(r)!==JSON.stringify(old))){const problem={id:r.id,revision:r.revision,received_at:r.received_at,reasons:[\"REVISION_CONTENT_COLLISION\"]};w.review.push(problem);queued.set(r.id,problem);continue;}\n register.set(r.id,r);queued.delete(r.id);\n}\nj.state.register=[...register.values()];\nj.state.review=[...queued.values()];\nw.reminders=[];\nconst today=j.now.slice(0,10);\nfor(const r of j.state.register){\n if(queued.has(r.id))continue; // a newer unverified revision blocks stale reminders\n const days=Math.round((Date.parse(r.notice_deadline)-Date.parse(today))/86400000);\n const bucket=days<0?'OVERDUE':days===0?'DUE_TODAY':days<=7?'WITHIN_7_DAYS':days<=30?'WITHIN_30_DAYS':null;\n if(bucket){\n  const reminder={id:r.id,revision:r.revision,supplier:r.supplier,notice_deadline:r.notice_deadline,bucket};\n  w.reminders.push(reminder);\n  addAction('contract:notice:'+r.id+':'+r.revision+':'+bucket,'renewal_reminder',reminder);\n }\n}\nfor(const r of j.state.review)addAction('contract:review:'+r.id+':'+r.revision,'contract_review',{id:r.id,revision:r.revision,reasons:r.reasons});\nreturn result();\n"
+      }
+    },
+    {
+      "id": "69cc9281-ecc7-4e21-8c97-80682c62a096",
+      "name": "Build contract report and outbox",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Shared Code-node helper. Build embeds this file in each stage; no external\n// packages, filesystem, secrets or network are needed in the n8n Code sandbox.\nconst j = $input.first().json;\nconst ensure = (ok, msg) => { if (!ok) throw new Error(msg); };\nconst iso = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,19) === s.slice(0,19);\nconst date = s => typeof s === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;\nconst canon = s => String(s ?? '').trim().replace(/\\s+/g,' ');\nconst safeKey = s => typeof s === 'string' && /^[A-Za-z0-9_.:-]{1,100}$/.test(s) && !['__proto__','constructor','prototype'].includes(s);\nconst unique = xs => [...new Set(xs)].sort();\nconst hours = (later, earlier) => (Date.parse(later)-Date.parse(earlier))/3600000;\nconst addAction = (id, type, payload) => { j.actions ||= []; j.actions.push({id,type,payload}); };\nconst result = () => [{json:j}];\nconst start = () => {\n  ensure(safeKey(j.run_id),'Invalid run_id');\n  ensure(iso(j.now),'Provide an ISO UTC clock');\n  ensure(Number.isInteger(j.expected_revision) && j.expected_revision>=0,'Invalid revision');\n  ensure(j.input && typeof j.input==='object' && !Array.isArray(j.input),'Input must be an object');\n  j.state ||= {}; j.actions=[]; j.work={};\n};\nconst finish = report => [{json:{project:j.project,run_id:j.run_id,expected_revision:j.expected_revision,state:j.state,report,actions:j.actions}}];\n\nconst w=j.work;\nreturn finish({provider:j.model?.provider||'unavailable',model_error:j.model?.error||null,metrics:{received:j.input.documents.length,evidence_verified:w.verified.length,review_queue:j.state.review.length,reminders:w.reminders.length},verified:w.verified,review:w.review,register:j.state.register,open_review:j.state.review,reminders:w.reminders,disclaimer:'Evidence matching only; contractual interpretation and authorization require human review.'});\n"
+      }
+    },
+    {
+      "id": "b57b0271-c518-4b44-8eb5-08c868213d57",
+      "name": "Attention required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b87b5732-0cb1-4962-8f61-b1edda33e4d6",
+              "leftValue": "={{ $json.report.metrics.review_queue > 0 || $json.report.reminders.some(r => r.bucket === \"OVERDUE\") }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "dd20ade9-6476-414a-81c3-b98c84627d48",
+      "name": "Review exceptions and queued actions",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "64132e96-e4f4-4fde-82f2-ba50d20c309b",
+      "name": "Completed without review flags",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1920,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b9044a6a-5665-4ea4-8ffb-7a2153f791d7",
+      "name": "README | local demo only",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -500
+      ],
+      "parameters": {
+        "content": "## Enterprise 03 | Contract intelligence\nRun manually with embedded fictional data. No network calls or credentials.\nInspect the report and actions in the final nodes. See the project README for tests and limitations.",
+        "height": 220,
+        "width": 430,
+        "color": 5
+      }
+    }
+  ],
+  "connections": {
+    "Start manual demo": {
+      "main": [
+        [
+          {
+            "node": "Load synthetic fixture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load synthetic fixture": {
+      "main": [
+        [
+          {
+            "node": "Prepare contract pages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare contract pages": {
+      "main": [
+        [
+          {
+            "node": "Mock structured model proposal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mock structured model proposal": {
+      "main": [
+        [
+          {
+            "node": "Verify model evidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify model evidence": {
+      "main": [
+        [
+          {
+            "node": "Schedule renewals and route review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule renewals and route review": {
+      "main": [
+        [
+          {
+            "node": "Build contract report and outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build contract report and outbox": {
+      "main": [
+        [
+          {
+            "node": "Attention required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attention required?": {
+      "main": [
+        [
+          {
+            "node": "Review exceptions and queued actions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Completed without review flags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

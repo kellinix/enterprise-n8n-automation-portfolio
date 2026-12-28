@@ -1,0 +1,2 @@
+const w=j.work;
+return finish({provider:j.model?.provider||'unavailable',model_error:j.model?.error||null,metrics:{received:j.input.documents.length,evidence_verified:w.verified.length,review_queue:j.state.review.length,reminders:w.reminders.length},verified:w.verified,review:w.review,register:j.state.register,open_review:j.state.review,reminders:w.reminders,disclaimer:'Evidence matching only; contractual interpretation and authorization require human review.'});

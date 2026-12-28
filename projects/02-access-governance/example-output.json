@@ -1,0 +1,347 @@
+{
+  "project": "access-governance",
+  "run_id": "test-access-governance",
+  "expected_revision": 0,
+  "state": {
+    "directory": [
+      {
+        "person_id": "E02",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E03",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E04",
+        "enabled": true,
+        "roles": [
+          "ledger.admin",
+          "ledger.read"
+        ]
+      },
+      {
+        "person_id": "E05",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E99",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E01",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      }
+    ]
+  },
+  "report": {
+    "mode": "SIMULATION_ONLY",
+    "metrics": {
+      "planned": 4,
+      "applied": 2,
+      "pending": 2,
+      "risks": 3,
+      "rejected_approvals": 1
+    },
+    "applied": [
+      {
+        "id": "access:E01:r1:v1:0:0::1:pos.read",
+        "person_id": "E01",
+        "kind": "JOINER",
+        "before": {
+          "exists": false,
+          "enabled": false,
+          "roles": []
+        },
+        "after": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "pos.read"
+          ]
+        },
+        "revision": "r1",
+        "manager": "M01",
+        "required": [
+          "manager"
+        ],
+        "changed_at": "2026-12-28T08:00:00Z",
+        "status": "SIMULATED_APPLIED"
+      },
+      {
+        "id": "access:E04:r4:v1:1:1:ledger.read:1:ledger.admin,ledger.read",
+        "person_id": "E04",
+        "kind": "MOVER_OR_DRIFT",
+        "before": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "ledger.read"
+          ]
+        },
+        "after": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "ledger.admin",
+            "ledger.read"
+          ]
+        },
+        "revision": "r4",
+        "manager": "M02",
+        "required": [
+          "manager",
+          "security"
+        ],
+        "changed_at": "2026-12-28T08:00:00Z",
+        "status": "SIMULATED_APPLIED"
+      }
+    ],
+    "pending": [
+      {
+        "id": "access:E02:r2:v1:1:1:pos.read:1:ledger.read",
+        "person_id": "E02",
+        "kind": "MOVER_OR_DRIFT",
+        "before": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "pos.read"
+          ]
+        },
+        "after": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "ledger.read"
+          ]
+        },
+        "revision": "r2",
+        "manager": "M02",
+        "required": [
+          "manager",
+          "security"
+        ],
+        "changed_at": "2026-12-28T07:00:00Z",
+        "status": "PENDING"
+      },
+      {
+        "id": "access:E03:r3:v1:1:1:pos.read:0:",
+        "person_id": "E03",
+        "kind": "LEAVER",
+        "before": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "pos.read"
+          ]
+        },
+        "after": {
+          "exists": true,
+          "enabled": false,
+          "roles": []
+        },
+        "revision": "r3",
+        "manager": "M01",
+        "required": [
+          "security"
+        ],
+        "changed_at": "2026-12-27T09:00:00Z",
+        "status": "PENDING"
+      }
+    ],
+    "risks": [
+      {
+        "person_id": "E02",
+        "code": "EXCESS_ROLE",
+        "severity": "high"
+      },
+      {
+        "person_id": "E03",
+        "code": "ACTIVE_LEAVER",
+        "severity": "critical"
+      },
+      {
+        "person_id": "E99",
+        "code": "ORPHAN_ACCOUNT",
+        "severity": "critical"
+      }
+    ],
+    "rejected_approvals": [
+      {
+        "request_id": "access:E03:r3:v1:1:1:pos.read:0:",
+        "actor": "SEC01",
+        "reason": "INVALID_OR_EXPIRED_APPROVAL"
+      }
+    ],
+    "directory": [
+      {
+        "person_id": "E02",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E03",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E04",
+        "enabled": true,
+        "roles": [
+          "ledger.admin",
+          "ledger.read"
+        ]
+      },
+      {
+        "person_id": "E05",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E99",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      },
+      {
+        "person_id": "E01",
+        "enabled": true,
+        "roles": [
+          "pos.read"
+        ]
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "access:E01:r1:v1:0:0::1:pos.read",
+      "type": "simulate_directory_change",
+      "payload": {
+        "person_id": "E01",
+        "before": {
+          "exists": false,
+          "enabled": false,
+          "roles": []
+        },
+        "after": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "pos.read"
+          ]
+        },
+        "kind": "JOINER"
+      }
+    },
+    {
+      "id": "access:E04:r4:v1:1:1:ledger.read:1:ledger.admin,ledger.read",
+      "type": "simulate_directory_change",
+      "payload": {
+        "person_id": "E04",
+        "before": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "ledger.read"
+          ]
+        },
+        "after": {
+          "exists": true,
+          "enabled": true,
+          "roles": [
+            "ledger.admin",
+            "ledger.read"
+          ]
+        },
+        "kind": "MOVER_OR_DRIFT"
+      }
+    },
+    {
+      "id": "access:E02:r2:v1:1:1:pos.read:1:ledger.read:PENDING",
+      "type": "access_review",
+      "payload": {
+        "request_id": "access:E02:r2:v1:1:1:pos.read:1:ledger.read",
+        "person_id": "E02",
+        "required": [
+          "manager",
+          "security"
+        ],
+        "status": "PENDING",
+        "kind": "MOVER_OR_DRIFT"
+      }
+    },
+    {
+      "id": "access:E03:r3:v1:1:1:pos.read:0::PENDING",
+      "type": "access_review",
+      "payload": {
+        "request_id": "access:E03:r3:v1:1:1:pos.read:0:",
+        "person_id": "E03",
+        "required": [
+          "security"
+        ],
+        "status": "PENDING",
+        "kind": "LEAVER"
+      }
+    },
+    {
+      "id": "access:E03:r3:v1:1:1:pos.read:0::sla",
+      "type": "security_escalation",
+      "payload": {
+        "request_id": "access:E03:r3:v1:1:1:pos.read:0:",
+        "person_id": "E03",
+        "reason": "LEAVER_PENDING_OVER_4H"
+      }
+    },
+    {
+      "id": "access:risk:2026-12-28:E02:EXCESS_ROLE",
+      "type": "security_risk",
+      "payload": {
+        "person_id": "E02",
+        "code": "EXCESS_ROLE",
+        "severity": "high"
+      }
+    },
+    {
+      "id": "access:risk:2026-12-28:E03:ACTIVE_LEAVER",
+      "type": "security_risk",
+      "payload": {
+        "person_id": "E03",
+        "code": "ACTIVE_LEAVER",
+        "severity": "critical"
+      }
+    },
+    {
+      "id": "access:risk:2026-12-28:E99:ORPHAN_ACCOUNT",
+      "type": "security_risk",
+      "payload": {
+        "person_id": "E99",
+        "code": "ORPHAN_ACCOUNT",
+        "severity": "critical"
+      }
+    }
+  ],
+  "branch": "review"
+}
